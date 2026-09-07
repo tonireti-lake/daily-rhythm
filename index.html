@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Daily Rhythm</title>
+<title>RHYTHM QUEST</title>
 <style>
   :root {
     --bg: #faf9f5; --surface: #ffffff; --surface2: #f1efe8;
@@ -11,6 +11,13 @@
     --border: rgba(0,0,0,0.12); --border2: rgba(0,0,0,0.22);
     --radius-md: 8px; --radius-lg: 12px;
     --success-bg: #e1f5ee; --success-text: #0f6e56;
+    --reward-bg: #fff7e0; --reward-border: #d1a916; --reward-text: #7a5b00;
+    --habit-bg: #e1f5ee; --habit-border: #1d9e75; --habit-text: #0f6e56;
+    --pending-bg: #faeeda; --pending-border: #d98f1b; --pending-text: #854f0b;
+    --tracker-accent: #1d9e75; --marketplace-accent: #b6931a; --configure-accent: #7f77dd;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06); --shadow-md: 0 4px 10px rgba(0,0,0,0.1);
+    --title-grad: linear-gradient(90deg, #1D9E75, #378ADD 45%, #7F77DD 75%, #D4537E);
+    --bar-grad: #1D9E75;
     --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
   @media (prefers-color-scheme: dark) {
@@ -19,12 +26,19 @@
       --text: #f5f3ee; --text2: #c2bfb6; --text3: #a8a69d;
       --border: rgba(255,255,255,0.14); --border2: rgba(255,255,255,0.26);
       --success-bg: #085041; --success-text: #9fe1cb;
+      --reward-bg: #3a2e05; --reward-border: #b6931a; --reward-text: #f0d77b;
+      --habit-bg: #0a3b2e; --habit-border: #1d9e75; --habit-text: #9fe1cb;
+      --pending-bg: #3a2a05; --pending-border: #d98f1b; --pending-text: #f0c77b;
+      --tracker-accent: #3fc79a; --marketplace-accent: #f0d77b; --configure-accent: #a29bf0;
+      --shadow-sm: 0 1px 4px rgba(0,0,0,0.3); --shadow-md: 0 6px 16px rgba(0,0,0,0.4);
+      --title-grad: linear-gradient(90deg, #3fc79a, #5fa8e8 45%, #a29bf0 75%, #e88ab0);
+      --bar-grad: #3fc79a;
     }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  body { margin: 0; background: var(--bg); background-image: linear-gradient(180deg, var(--surface2) 0%, var(--bg) 260px); color: var(--text); font-family: var(--font); line-height: 1.6; -webkit-font-smoothing: antialiased; }
   .container { max-width: 720px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
-  h1 { font-size: 22px; font-weight: 500; margin: 0 0 0.25rem; }
+  h1 { font-size: 24px; font-weight: 600; margin: 0 0 0.25rem; background: var(--title-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; display: inline-block; transition: background 0.2s; }
   .sub { font-size: 13px; color: var(--text2); margin: 0 0 1.5rem; }
   input, button, textarea, select { font-family: var(--font); font-size: 14px; }
   input[type="time"], input[type="date"], input[type="url"] { padding: 7px 10px; border: 0.5px solid var(--border2); border-radius: var(--radius-md); background: var(--surface); color: var(--text); }
@@ -34,20 +48,31 @@
   button:hover { background: var(--surface2); }
   button:active { transform: scale(0.98); }
   label { font-size: 13px; color: var(--text2); }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.25rem; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.25rem; }
   .stat { background: var(--surface2); border-radius: var(--radius-md); padding: 1rem; }
   .stat .lbl { font-size: 13px; color: var(--text2); margin: 0; }
   .stat .val { font-size: 24px; font-weight: 500; margin: 4px 0 0; }
+  .stat-reward { background: linear-gradient(135deg, var(--reward-bg), var(--surface2)); border: 0.5px solid var(--reward-border); }
+  .stat-reward .lbl { color: var(--reward-text); display: flex; align-items: center; gap: 6px; }
+  .stat-reward .val { color: var(--reward-text); }
+  .section-group { margin-bottom: 1.5rem; }
+  .section-heading { display: flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; font-weight: 700; margin: 0 0 3px; }
+  .section-sub { font-size: 12px; color: var(--text2); margin: 0 0 10px; }
   .blocks { display: flex; flex-direction: column; gap: 10px; }
   .row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer; }
   .energy button { width: 38px; height: 38px; padding: 0; font-size: 15px; }
-  .panel { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-top: 1.5rem; }
+  .panel { background: var(--surface); border: 0.5px solid var(--border); border-left: 4px solid var(--border2); border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-top: 1.5rem; transition: box-shadow 0.15s; }
   .panel h2 { font-size: 16px; font-weight: 500; margin: 0 0 12px; }
+  #devotionalPanel { border-left-color: var(--tracker-accent); }
+  #reflectionPanel { border-left-color: var(--tracker-accent); }
+  #syncPanel { border-left-color: var(--tracker-accent); }
+  #marketplacePanel { border-left-color: var(--marketplace-accent); }
+  #configurePanel { border-left-color: var(--tracker-accent); }
+  #aboutPanel { border-left-color: var(--tracker-accent); }
   .field { margin-bottom: 10px; }
   .field label { display: block; margin-bottom: 4px; }
   .toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
   .saved { font-size: 13px; color: var(--success-text); margin-left: 10px; opacity: 0; transition: opacity 0.2s; }
-  .wake-bar { background: var(--surface2); border-radius: var(--radius-lg); padding: 12px 14px; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .datenav { display: flex; align-items: center; gap: 8px; background: var(--surface2); border-radius: var(--radius-lg); padding: 8px 10px; margin-bottom: 1.25rem; }
   .datenav button { padding: 6px 10px; }
   .datenav .spacer { flex: 1; }
@@ -67,13 +92,60 @@
   .mood button .m-label { font-size:11px; line-height:1.2; color:var(--text2); }
   .mood button.sel { border-width:2px; }
   .mood button.sel .m-label { font-weight:600; }
+  .reward-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; background:var(--surface2); border-left:3px solid var(--border2); border-radius:var(--radius-md); }
+  .reward-row.is-habit { background:var(--habit-bg); border-left-color:var(--habit-border); }
+  .reward-row.is-reward { background:var(--reward-bg); border-left-color:var(--reward-border); }
+  .reward-row.is-holding { background:var(--pending-bg); border-left-color:var(--pending-border); }
+  .reward-row input[type="text"] { width:64px; text-align:right; padding:5px 8px; }
+  .reward-add { display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; }
+  .reward-add input[type="text"] { width:auto; }
+  .reward-add input#newHabitLabel, .reward-add input#newRewardLabel { flex:2; min-width:160px; }
+  .reward-add input#newHabitPoints, .reward-add input#newRewardCost { width:80px; }
+  #newHabitType, .sched-row select, .sched-row input[type="text"], .sched-row input[type="date"] { padding:5px 8px; border:0.5px solid var(--border2); border-radius:var(--radius-md); background:var(--surface); color:var(--text); font-size:12px; }
+  .habit-card { flex-direction:column; align-items:stretch; gap:8px; }
+  .sched-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+  .sched-row .sched-num { width:48px; text-align:center; }
+  .sched-row .sched-text { width:130px; }
+  .sched-row .sched-unit { font-size:12px; color:var(--text2); }
+  .day-picker { display:flex; gap:4px; }
+  .day-chip { width:26px; height:26px; padding:0; border-radius:50%; border:0.5px solid var(--border2); background:var(--surface); color:var(--text2); font-size:11px; line-height:1; }
+  .day-chip.active { background:var(--tracker-accent); border-color:var(--tracker-accent); color:#fff; }
+  .reward-remove { font-size:12px; padding:4px 8px; }
+  .reward-remove:hover { background:#FBE3E3; border-color:#D9827A; color:#A32D2D; }
+  .reward-redeem { font-size:12px; padding:5px 10px; }
+  .reward-redeem:not([disabled]) { background:var(--reward-border); border-color:var(--reward-border); color:#2a2005; font-weight:600; }
+  .reward-redeem:not([disabled]):hover { filter:brightness(1.08); }
+  .reward-redeem[disabled] { opacity:0.5; cursor:not-allowed; }
+  .reward-hold { font-size:12px; padding:5px 10px; border-color:var(--pending-border); color:var(--pending-text); }
+  .reward-hold:hover { background:var(--pending-bg); }
+  .reward-confirm { font-size:12px; padding:5px 10px; background:var(--habit-border); border-color:var(--habit-border); color:#fff; font-weight:600; }
+  .reward-confirm:hover { filter:brightness(1.08); }
+  .reward-confirm[disabled] { opacity:0.5; cursor:not-allowed; background:transparent; color:var(--text2); border-color:var(--border2); }
+  .reward-history-row { display:flex; justify-content:space-between; padding:5px 0; border-bottom:0.5px solid var(--border); font-size:13px; color:var(--text2); }
+  .reward-tabs { display:flex; gap:4px; background:var(--surface2); border-radius:var(--radius-md); padding:4px; margin-bottom:1rem; }
+  .reward-tabs button { flex:1; border:none; background:transparent; padding:8px 10px; font-size:13px; font-weight:500; color:var(--text2); border-radius:6px; }
+  .reward-tabs button:hover { background:transparent; }
+  .reward-tabs button.active { background:var(--surface); color:var(--reward-text); box-shadow:0 1px 2px rgba(0,0,0,0.08); }
+  .reward-cost-input { width:64px; text-align:right; padding:5px 8px; }
+  .page-tabs { display:flex; gap:6px; background:var(--surface2); border-radius:var(--radius-lg); padding:5px; margin-bottom:1.25rem; }
+  .page-tabs button { flex:1; border:0.5px solid transparent; background:transparent; padding:10px 8px; font-size:14px; font-weight:500; color:var(--text2); border-radius:8px; text-align:center; }
+  .page-tabs button:hover { background:rgba(0,0,0,0.03); }
+  .page-tabs button.active { background:var(--surface); box-shadow:0 1px 3px rgba(0,0,0,0.08); }
+  #pageTabTrackerBtn.active { color:var(--tracker-accent); border-color:var(--tracker-accent); }
+  #pageTabMarketplaceBtn.active { color:var(--marketplace-accent); border-color:var(--marketplace-accent); }
+  #pageTabConfigureBtn.active { color:var(--configure-accent); border-color:var(--configure-accent); }
+  #pageTabAboutBtn.active { color:var(--tracker-accent); border-color:var(--tracker-accent); }
+  @media (max-width: 560px) {
+    .page-tabs button { font-size:12px; padding:9px 4px; }
+  }
   @media (max-width: 460px) {
     .mood { display:grid !important; grid-template-columns:repeat(3, 1fr); }
     .mood button { min-width:0; width:100%; }
   }
-  @media (max-width: 460px) {
+  @media (max-width: 620px) {
     .stats { grid-template-columns: 1fr 1fr; }
-    .stats > div:last-child { grid-column: 1 / -1; }
+  }
+  @media (max-width: 460px) {
     .energy { display: grid !important; grid-template-columns: repeat(5,1fr); }
     .energy button { width: 100%; }
   }
@@ -113,18 +185,56 @@
   @keyframes float { 0%{transform:translateY(0) rotate(0);opacity:1;} 100%{transform:translateY(-60px) rotate(40deg);opacity:0;} }
   .check-pop { animation: pop 0.32s ease; }
   .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); border:0; }
+
+  /* --- Theme: bolder color themes get a bit more visual flair --- */
+  @keyframes pulseGlow { 0%,100%{ text-shadow: 0 0 0 rgba(0,0,0,0); } 50%{ text-shadow: 0 0 14px var(--tracker-accent); } }
+  .theme-vivid h1 { font-weight: 800; letter-spacing: -0.01em; }
+  .theme-vivid button { font-weight: 600; }
+  .theme-vivid button:hover { box-shadow: var(--shadow-sm); }
+  .theme-vivid .stat { box-shadow: var(--shadow-sm); border-top: 3px solid var(--tracker-accent); }
+  .theme-vivid .stat-reward { border-top: 3px solid var(--reward-border); }
+  .theme-vivid .row { box-shadow: var(--shadow-sm); transition: transform 0.12s, box-shadow 0.15s; }
+  .theme-vivid .row:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+  .theme-vivid .panel { box-shadow: var(--shadow-sm); border-left-width: 5px; }
+  .theme-vivid .section-heading { padding: 4px 10px; border-radius: 20px; width: fit-content; background: color-mix(in srgb, currentColor 14%, transparent); }
+  .theme-vivid .day-chip.active { box-shadow: var(--shadow-sm); }
+  .theme-vivid .reward-redeem:not([disabled]) { background: linear-gradient(135deg, var(--reward-border), color-mix(in srgb, var(--reward-border) 55%, white)); color: #2a1600; font-weight: 700; box-shadow: var(--shadow-sm); }
+  .theme-vivid .reward-redeem:not([disabled]):hover { box-shadow: var(--shadow-md); }
+  .theme-vivid .reward-confirm { background: linear-gradient(135deg, var(--habit-border), color-mix(in srgb, var(--habit-border) 55%, white)); font-weight: 700; box-shadow: var(--shadow-sm); }
+  .theme-vivid .reward-confirm:hover { box-shadow: var(--shadow-md); }
+  .theme-vivid #streakCount.streak-lit { animation: pulseGlow 1.8s ease-in-out infinite; }
+  .theme-swatch { display: flex; flex-direction: column; align-items: center; gap: 4px; border: none; background: transparent; padding: 2px; width: 58px; cursor: pointer; }
+  .theme-swatch:hover { background: transparent; }
+  .theme-swatch .dot { display: block; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--border2); box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+  .theme-swatch.active .dot { border-color: var(--text); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text); }
+  .theme-swatch .lbl { font-size: 11px; color: var(--text2); }
+  .theme-swatch.active .lbl { color: var(--text); font-weight: 600; }
+  .mode-toggle { display: flex; gap: 4px; background: var(--surface); border-radius: var(--radius-md); padding: 4px; border: 0.5px solid var(--border); }
+  .mode-toggle button { border: none; background: transparent; padding: 6px 10px; font-size: 12px; color: var(--text2); border-radius: 6px; }
+  .mode-toggle button:hover { background: var(--surface2); }
+  .mode-toggle button.active { background: var(--tracker-accent); color: #fff; }
+  .toggle-switch { position: relative; display: inline-block; width: 36px; height: 20px; flex-shrink: 0; cursor: pointer; }
+  .toggle-switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .toggle-switch .toggle-track { position: absolute; inset: 0; background: var(--border2); border-radius: 20px; transition: background 0.15s; pointer-events: none; }
+  .toggle-switch .toggle-track::before { content: ''; position: absolute; width: 16px; height: 16px; left: 2px; top: 2px; background: #fff; border-radius: 50%; transition: transform 0.15s; box-shadow: 0 1px 2px rgba(0,0,0,0.25); }
+  .toggle-switch input:checked + .toggle-track { background: var(--tracker-accent); }
+  .toggle-switch input:checked + .toggle-track::before { transform: translateX(16px); }
+  .reward-row.is-disabled { opacity: 0.55; }
 </style>
 </head>
 <body>
 <div class="container">
-  <h1>Daily rhythm</h1>
-  <p class="sub">Rest, movement, reflection, hydration — synced across your devices.</p>
+  <h1>RHYTHM QUEST</h1>
+  <p class="sub">Rest, movement, reflection, hydration — tracked one day at a time.</p>
 
-  <div class="wake-bar">
-    <label for="wakeInput" style="display:flex; align-items:center; gap:6px; color:var(--text);"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em; display:inline-block;" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 2"/><path d="M7 4 4.25 6"/><path d="M17 4l2.75 2"/></svg> Wake-up time</label>
-    <input type="time" id="wakeInput" value="06:00" />
-    <span id="wakeNote" style="font-size:13px; color:var(--text2);"></span>
+  <div class="page-tabs" role="tablist">
+    <button type="button" id="pageTabTrackerBtn" role="tab">Daily Rhythm</button>
+    <button type="button" id="pageTabMarketplaceBtn" role="tab">Redeem Points</button>
+    <button type="button" id="pageTabConfigureBtn" role="tab">Settings</button>
+    <button type="button" id="pageTabAboutBtn" role="tab">About</button>
   </div>
+
+  <div id="pageTracker" role="tabpanel">
 
   <div class="datenav">
     <button id="prevDay" aria-label="Previous day"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em; display:inline-block;" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -155,8 +265,8 @@
       <span id="pastPill" class="pastpill"></span>
       <button id="officeToggle" style="font-size:13px;"></button>
       <button id="vacayToggle" style="font-size:13px;"></button>
-      <button id="vacayRangeBtn" style="font-size:13px;" title="Mark a range of days">Range</button>
-      <button id="resetDay" style="font-size:13px;" aria-label="Reset this day"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em; display:inline-block;" aria-hidden="true"><path d="M5 11a7 7 0 0 1 12-4l2 2M19 5v4h-4"/><path d="M19 13a7 7 0 0 1-12 4l-2-2M5 19v-4h4"/></svg></button>
+      <button id="vacayRangeBtn" style="font-size:13px;" aria-label="Mark a range of days as vacation" title="Mark a range of days as vacation">Vacation range</button>
+      <button id="resetDay" style="font-size:13px;" aria-label="Reset this day" title="Reset this day — clears all checks, counters, ratings and notes for the currently selected date only. Other days and your redemption history are not affected."><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em; display:inline-block;" aria-hidden="true"><path d="M5 11a7 7 0 0 1 12-4l2 2M19 5v4h-4"/><path d="M19 13a7 7 0 0 1-12 4l-2-2M5 19v-4h4"/></svg></button>
     </div>
   </div>
 
@@ -165,22 +275,11 @@
     <span id="bannerText"></span>
   </div>
 
-  <div class="panel" id="devotionalPanel" style="margin-top:0; margin-bottom:1.25rem; border-left:4px solid #7F77DD;">
-    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px;">
-      <span style="font-size:12px; letter-spacing:0.04em; text-transform:uppercase; color:#7F77DD; font-weight:600;">Daily devotional</span>
-      <span id="devTheme" style="font-size:12px; padding:3px 9px; border-radius:20px; background:#EEEDFE; color:#3C3489;"></span>
-    </div>
-    <p id="devRef" style="font-size:15px; font-weight:600; margin:0 0 2px; color:var(--text);"></p>
-    <p id="devVerse" style="font-size:14px; font-style:italic; color:var(--text2); margin:0 0 10px; line-height:1.5;"></p>
-    <p id="devBody" style="font-size:14px; color:var(--text); margin:0; line-height:1.6;"></p>
-    <p id="devSuggest" style="font-size:13px; color:var(--text2); margin:12px 0 0; padding-top:10px; border-top:0.5px solid var(--border); line-height:1.5;"></p>
-  </div>
-
   <div class="stats">
     <div class="stat">
       <p class="lbl" id="dayStatLabel">Today</p>
       <p class="val" id="todayCount">0/7</p>
-      <div style="height:4px; border-radius:3px; background:#1D9E75; width:0%; margin-top:8px; transition:width 0.3s;" id="todayBar"></div>
+      <div style="height:4px; border-radius:3px; background:var(--bar-grad); width:0%; margin-top:8px; transition:width 0.3s;" id="todayBar"></div>
     </div>
     <div class="stat">
       <p class="lbl">Current streak</p>
@@ -190,34 +289,80 @@
       <p class="lbl">7-day rate</p>
       <p class="val" id="weekRate">—</p>
     </div>
+    <div class="stat stat-reward" id="pointsBar">
+      <p class="lbl">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--reward-text)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; flex-shrink:0;" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.6-4.6 4.1 1.3 6-5.4-3-5.4 3 1.3-6L3.3 9.2l6.1-.6L12 3z"/></svg>
+        Reward points
+      </p>
+      <p class="val" id="pointsBalance">0 pts</p>
+    </div>
   </div>
 
-  <div id="blocks" class="blocks"></div>
+  <div class="section-group">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:3px;">
+      <div class="section-heading" style="margin:0; color:var(--tracker-accent);">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--tracker-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; flex-shrink:0;" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>Daily Devotional</span>
+      </div>
+      <span id="devTheme" style="font-size:12px; padding:3px 9px; border-radius:20px; background:var(--habit-bg); color:var(--habit-text);"></span>
+    </div>
+    <p class="section-sub">A short reflection to start your day with intention</p>
+    <div class="panel" id="devotionalPanel" style="margin-top:0; border-left:4px solid var(--tracker-accent);">
+      <p id="devRef" style="font-size:15px; font-weight:600; margin:0 0 2px; color:var(--text);"></p>
+      <p id="devVerse" style="font-size:14px; font-style:italic; color:var(--text2); margin:0 0 10px; line-height:1.5;"></p>
+      <p id="devBody" style="font-size:14px; color:var(--text); margin:0; line-height:1.6;"></p>
+      <p id="devSuggest" style="font-size:13px; color:var(--text2); margin:12px 0 0; padding-top:10px; border-top:0.5px solid var(--border); line-height:1.5;"></p>
+    </div>
+  </div>
 
-  <div class="panel">
-    <h2><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#7F77DD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em; display:inline-block;" aria-hidden="true"><path d="M18 13.5A7 7 0 0 1 9.5 5 6 6 0 1 0 18 13.5z"/></svg>Evening reflection</h2>
-    <div class="field">
-      <label>Energy that day</label>
-      <div id="energyRow" class="energy" style="display:flex; gap:6px;"></div>
+  <div class="section-group">
+    <div class="section-heading" style="color:var(--tracker-accent);">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--tracker-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; flex-shrink:0;" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 9h16"/><circle cx="12" cy="14" r="1.6"/></svg>
+      <span>Daily Rhythms</span>
     </div>
-    <div class="field">
-      <label>Mood that day</label>
-      <div id="moodRow" class="mood" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+    <p class="section-sub">Your seven core practices — check them off as you move through the day</p>
+    <div id="blocks" class="blocks"></div>
+  </div>
+
+  <div class="section-group" id="microHabitsGroup">
+    <div class="section-heading" style="color:var(--tracker-accent);">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--tracker-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; flex-shrink:0;" aria-hidden="true"><path d="M13 3L4 14h6l-1 7 9-11h-6l1-7z"/></svg>
+      <span>Side Quests</span>
     </div>
-    <div class="field">
-      <label><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#D4537E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em; display:inline-block;" aria-hidden="true"><path d="M12 20s-7-4.5-9.2-9C1.3 8 2.6 4.5 6 4.5c2 0 3.2 1.3 4 2.5.8-1.2 2-2.5 4-2.5 3.4 0 4.7 3.5 3.2 6.5C19 15.5 12 20 12 20z"/></svg>Gratitude — what are you thankful for?</label>
-      <textarea id="reflectGrat" rows="2" placeholder="One thing you're grateful for..."></textarea>
+    <p class="section-sub">Optional micro-habits for bonus points — add or edit them in Configure</p>
+    <div id="microHabits" class="blocks"></div>
+  </div>
+
+  <div class="section-group">
+    <div class="section-heading" style="color:var(--tracker-accent);">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--tracker-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; flex-shrink:0;" aria-hidden="true"><path d="M18 13.5A7 7 0 0 1 9.5 5 6 6 0 1 0 18 13.5z"/></svg>
+      <span>Evening Reflection</span>
     </div>
-    <div class="field">
-      <label>What went well?</label>
-      <textarea id="reflectWell" rows="2" placeholder="One thing that worked..."></textarea>
+    <p class="section-sub">Look back on your day — energy, mood, and what stood out</p>
+    <div class="panel" id="reflectionPanel" style="margin-top:0;">
+      <div class="field">
+        <label>Energy that day</label>
+        <div id="energyRow" class="energy" style="display:flex; gap:6px;"></div>
+      </div>
+      <div class="field">
+        <label>Mood that day</label>
+        <div id="moodRow" class="mood" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+      </div>
+      <div class="field">
+        <label><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="var(--tracker-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em; display:inline-block;" aria-hidden="true"><path d="M12 20s-7-4.5-9.2-9C1.3 8 2.6 4.5 6 4.5c2 0 3.2 1.3 4 2.5.8-1.2 2-2.5 4-2.5 3.4 0 4.7 3.5 3.2 6.5C19 15.5 12 20 12 20z"/></svg><span id="reflectGratText">Gratitude — what are you thankful for?</span></label>
+        <textarea id="reflectGrat" rows="2" placeholder="One thing you're grateful for..."></textarea>
+      </div>
+      <div class="field">
+        <label id="reflectWellLabel">What went well?</label>
+        <textarea id="reflectWell" rows="2" placeholder="One thing that worked..."></textarea>
+      </div>
+      <div class="field">
+        <label id="reflectDrainLabel">What drained you?</label>
+        <textarea id="reflectDrain" rows="2" placeholder="One thing that took energy..."></textarea>
+      </div>
+      <button id="saveReflect" style="font-size:14px; padding:8px 16px;"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em; display:inline-block;" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg> Save reflection</button>
+      <span id="reflectSaved" class="saved">Saved</span>
     </div>
-    <div class="field">
-      <label>What drained you?</label>
-      <textarea id="reflectDrain" rows="2" placeholder="One thing that took energy..."></textarea>
-    </div>
-    <button id="saveReflect" style="font-size:14px; padding:8px 16px;"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em; display:inline-block;" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg> Save reflection</button>
-    <span id="reflectSaved" class="saved">Saved</span>
   </div>
 
   <div style="margin-top:1.5rem;">
@@ -226,21 +371,208 @@
     <div id="patternNote" class="note"></div>
   </div>
 
-  <div class="panel">
-    <h2><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#378ADD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em; display:inline-block;" aria-hidden="true"><path d="M7 18a4 4 0 1 1 .8-7.9A5 5 0 0 1 18 11a3.5 3.5 0 0 1-.5 7H7z"/></svg>Google Sheets sync</h2>
-    <p style="font-size:13px; color:var(--text2); margin:0 0 12px;">Paste your Apps Script web-app URL once. After that, every device using this file with the same URL stays in sync.</p>
-    <div class="field">
-      <input type="url" id="syncUrl" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%;" />
-    </div>
+  <div class="panel" id="syncPanel">
+    <h2><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--tracker-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em; display:inline-block;" aria-hidden="true"><ellipse cx="9" cy="6" rx="6" ry="2.5"/><path d="M3 6v6c0 1.4 2.7 2.5 6 2.5"/><path d="M3 12v6c0 1.4 2.7 2.5 6 2.5"/><path d="M15 13l3 3 3-3M18 16V8"/></svg>Backup &amp; sync</h2>
+    <p style="font-size:13px; color:var(--text2); margin:0 0 12px;">Your data lives in this browser only. To move history to another device, export here and import there.</p>
     <div class="toolbar">
-      <button id="saveUrl"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em; display:inline-block;" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg> Save URL</button>
-      <button id="syncNow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em; display:inline-block;" aria-hidden="true"><path d="M5 11a7 7 0 0 1 12-4l2 2M19 5v4h-4"/><path d="M19 13a7 7 0 0 1-12 4l-2-2M5 19v-4h4"/></svg> Sync now</button>
-      <button id="exportBtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em; display:inline-block;" aria-hidden="true"><path d="M12 4v10M8 11l4 4 4-4"/><path d="M5 19h14"/></svg> Export backup</button>
-      <button id="importBtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em; display:inline-block;" aria-hidden="true"><path d="M12 20V10M8 13l4-4 4 4"/><path d="M5 5h14"/></svg> Import backup</button>
+      <button id="exportBtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em; display:inline-block;" aria-hidden="true"><path d="M12 4v10M8 11l4 4 4-4"/><path d="M5 19h14"/></svg> Export data</button>
+      <button id="importBtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em; display:inline-block;" aria-hidden="true"><path d="M12 20V10M8 13l4-4 4 4"/><path d="M5 5h14"/></svg> Import data</button>
       <input type="file" id="importFile" accept="application/json" style="display:none;" />
     </div>
-    <p id="syncStatus" style="font-size:13px; margin:12px 0 0;"><span class="syncdot" id="syncDot"></span><span id="syncText">Not connected — running on this device only.</span></p>
-    <p id="ioMsg" style="font-size:13px; margin:6px 0 0; min-height:18px;"></p>
+    <p id="ioMsg" style="font-size:13px; margin:10px 0 0; min-height:18px;"></p>
+  </div>
+
+  </div>
+
+  <div id="pageMarketplace" role="tabpanel" style="display:none;">
+    <div class="panel" id="marketplacePanel">
+      <h2><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--reward-text)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em; display:inline-block;" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.6-4.6 4.1 1.3 6-5.4-3-5.4 3 1.3-6L3.3 9.2l6.1-.6L12 3z"/></svg>Redeem points</h2>
+      <p style="font-size:13px; color:var(--text2); margin:0 0 12px;">Spend the points you've earned on rewards you've defined. Add or edit rewards in the Settings tab.</p>
+
+      <div style="margin-bottom:1.25rem;">
+        <p style="font-size:13px; color:var(--text2); margin:0;">Your balance</p>
+        <p style="font-size:28px; font-weight:600; margin:2px 0 0; color:var(--reward-text);" id="rewardsBalance">0 pts</p>
+        <p style="font-size:12px; color:var(--text2); margin:4px 0 0;" id="rewardsEarnedSpent"></p>
+      </div>
+
+      <div style="margin-bottom:1.25rem;">
+        <p style="font-size:14px; font-weight:500; margin:0 0 8px;">Redeem a reward</p>
+        <div id="rewardsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+
+      <div style="margin-bottom:1.25rem;">
+        <p style="font-size:14px; font-weight:500; margin:0 0 8px;">Holding area <span style="font-size:12px; color:var(--text2); font-weight:400;">— set something aside, nothing is spent until you confirm</span></p>
+        <div id="holdingList" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+
+      <div>
+        <p style="font-size:14px; font-weight:500; margin:0 0 8px;">Redemption history</p>
+        <div id="redemptionHistory"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="pageConfigure" role="tabpanel" style="display:none;">
+    <div class="panel" id="configurePanel">
+      <h2><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--tracker-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em; display:inline-block;" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</h2>
+      <p style="font-size:13px; color:var(--text2); margin:0 0 12px;">Everything personal to your copy of the app lives here — your own targets, what each habit is worth, and what you can spend points on.</p>
+
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:1.5rem;">
+        <button type="button" class="jumpNav" data-jump="prefsSection" style="font-size:12px; padding:6px 10px;">Preferences</button>
+        <button type="button" class="jumpNav" data-jump="rhythmsPointsSection" style="font-size:12px; padding:6px 10px;">Daily Rhythms</button>
+        <button type="button" class="jumpNav" data-jump="sideQuestsSection" style="font-size:12px; padding:6px 10px;">Side Quests</button>
+        <button type="button" class="jumpNav" data-jump="rewardsSection" style="font-size:12px; padding:6px 10px;">Rewards</button>
+      </div>
+
+      <div class="section-group" id="prefsSection">
+        <div class="section-heading" style="color:var(--tracker-accent);">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--tracker-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; flex-shrink:0;" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Preferences</span>
+        </div>
+        <p class="section-sub">Personal settings that only affect your own copy of the app</p>
+
+        <div style="background:var(--surface2); border-radius:var(--radius-lg); padding:10px 14px; margin-bottom:10px;">
+          <p style="font-size:13px; font-weight:500; margin:0 0 2px; color:var(--text);">Appearance</p>
+          <p style="font-size:12px; color:var(--text2); margin:0 0 10px;">Pick a color theme for your copy of the app, and whether it follows your device's light/dark setting or stays fixed.</p>
+          <div id="themeSwatches" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;"></div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <span style="font-size:12px; color:var(--text2);">Light / dark</span>
+            <div class="mode-toggle" id="colorModeTabs">
+              <button type="button" data-mode="system">Auto</button>
+              <button type="button" data-mode="light">Light</button>
+              <button type="button" data-mode="dark">Dark</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="background:var(--surface2); border-radius:var(--radius-lg); padding:10px 14px; margin-bottom:10px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+            <div>
+              <p style="font-size:13px; font-weight:500; margin:0; color:var(--text);">Personalize</p>
+              <p style="font-size:12px; color:var(--text2); margin:2px 0 0;">Use your name in the daily rhythm's questions and prompts, instead of generic wording.</p>
+            </div>
+            <label class="toggle-switch" title="Personalize with your name"><input type="checkbox" id="personalizeToggle" /><span class="toggle-track"></span></label>
+          </div>
+          <div id="personalizeNameRow" style="display:none; align-items:center; gap:8px; margin-top:10px;">
+            <label for="personalizeNameInput" style="font-size:12px; color:var(--text2); flex-shrink:0;">Call me</label>
+            <input type="text" id="personalizeNameInput" placeholder="Your name" style="max-width:200px;" />
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--surface2); border-radius:var(--radius-lg); padding:10px 14px; margin-bottom:10px;">
+          <div>
+            <p style="font-size:13px; font-weight:500; margin:0; color:var(--text);">Earn points while on vacation</p>
+            <p style="font-size:12px; color:var(--text2); margin:2px 0 0;">When off, checking things off on a vacation day won't add to your points balance — same as it already doesn't count toward your streak.</p>
+          </div>
+          <button type="button" id="vacayPointsToggle" style="font-size:13px; flex-shrink:0;"></button>
+        </div>
+
+        <div style="background:var(--surface2); border-radius:var(--radius-lg); padding:10px 14px;">
+          <p style="font-size:13px; font-weight:500; margin:0 0 2px; color:var(--text);">Personal goals</p>
+          <p style="font-size:12px; color:var(--text2); margin:0 0 10px;">Everyone's targets are different — set your own numbers for the four trackers below.</p>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px 16px;">
+            <label style="font-size:13px; display:flex; align-items:center; justify-content:space-between; gap:8px;">Workout minutes<input type="text" inputmode="numeric" id="goalWorkoutInput" style="width:70px; text-align:right;" /></label>
+            <label style="font-size:13px; display:flex; align-items:center; justify-content:space-between; gap:8px;">Hydration (oz)<input type="text" inputmode="numeric" id="goalHydrationInput" style="width:70px; text-align:right;" /></label>
+            <label style="font-size:13px; display:flex; align-items:center; justify-content:space-between; gap:8px;">Focus/reset minutes<input type="text" inputmode="numeric" id="goalGtdInput" style="width:70px; text-align:right;" /></label>
+            <label style="font-size:13px; display:flex; align-items:center; justify-content:space-between; gap:8px;">Restorative minutes<input type="text" inputmode="numeric" id="goalRestInput" style="width:70px; text-align:right;" /></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-group" id="rhythmsPointsSection">
+        <div class="section-heading" style="color:var(--tracker-accent);">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--tracker-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; flex-shrink:0;" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 9h16"/><circle cx="12" cy="14" r="1.6"/></svg>
+          <span>Daily Rhythms</span>
+        </div>
+        <p class="section-sub">Your core daily practices — turn any of them off if they're not for you, and set what each is worth. The reset slot splits into a weekday Getting Things Done (GTD) focus session and a weekend/vacation restoration block, each with its own point value.</p>
+        <div id="coreHabitPointsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+
+      <div class="section-group" id="sideQuestsSection">
+        <div class="section-heading" style="color:var(--tracker-accent);">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--tracker-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; flex-shrink:0;" aria-hidden="true"><path d="M13 3L4 14h6l-1 7 9-11h-6l1-7z"/></svg>
+          <span>Side Quests</span>
+        </div>
+        <p class="section-sub">Optional habits you define yourself, each with its own repeat schedule — every day, specific weekdays, a flexible N times a week or month, a fixed date (or "1st Saturday" style pattern) each month, or just once for a same-day commitment</p>
+        <div id="habitPointsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        <div class="reward-add">
+          <input type="text" id="newHabitLabel" placeholder="New habit name, e.g. Sleep 7+ hours" />
+          <input type="text" inputmode="numeric" id="newHabitPoints" placeholder="Points" />
+          <select id="newHabitType" aria-label="Repeat" title="Repeat">
+            <option value="daily" selected>Every day</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+            <option value="once">One time</option>
+          </select>
+          <button id="addHabitBtn">Add habit</button>
+        </div>
+      </div>
+
+      <div class="section-group" id="rewardsSection" style="margin-bottom:0;">
+        <div class="section-heading" style="color:var(--tracker-accent);">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--tracker-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; flex-shrink:0;" aria-hidden="true"><path d="M12 20s-7-4.5-9.2-9C1.3 8 2.6 4.5 6 4.5c2 0 3.2 1.3 4 2.5.8-1.2 2-2.5 4-2.5 3.4 0 4.7 3.5 3.2 6.5C19 15.5 12 20 12 20z"/></svg>
+          <span>Rewards</span>
+        </div>
+        <p class="section-sub">What your points can buy — redeem them from the Redeem Points tab</p>
+        <div id="rewardConfigList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        <div class="reward-add">
+          <input type="text" id="newRewardLabel" placeholder="New reward, e.g. Get a massage" />
+          <input type="text" inputmode="numeric" id="newRewardCost" placeholder="Cost" />
+          <button id="addRewardBtn">Add reward</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="pageAbout" role="tabpanel" style="display:none;">
+    <div class="panel" id="aboutPanel">
+      <h2><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--tracker-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em; display:inline-block;" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>About</h2>
+      <p style="font-size:13px; color:var(--text); margin:0 0 10px; line-height:1.6;">RHYTHM QUEST is a simple day-by-day tracker for seven core practices — reflection, meditation, movement, mindful eating, hydration, a stress reset, and an evening shutdown — plus any optional habits and rewards you set up yourself. Check things off as you go, and turn completed habits into points you can spend on rewards you define.</p>
+      <p style="font-size:13px; color:var(--text2); margin:0 0 10px; line-height:1.6;">Everything is personal: your goals, your point values, your rewards, even which of the seven practices you actually want to track. Nothing here is prescriptive — reshape it to fit how you actually live.</p>
+      <p style="font-size:12px; color:var(--text3); margin:0; line-height:1.6;">Your data stays in this browser — no account, no ads, nothing sent anywhere. Clearing your browser's site data will erase it, so use "Backup &amp; sync" on the Daily Rhythm tab to export a copy if you want one.</p>
+    </div>
+  </div>
+
+</div>
+
+<div id="goalsOnboard" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:1000; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:var(--surface); border-radius:var(--radius-lg); padding:20px; max-width:420px; width:100%; box-shadow:0 10px 40px rgba(0,0,0,0.3);">
+    <h2 style="margin:0 0 6px; font-size:17px; color:var(--text);">Welcome — make it yours</h2>
+    <p style="font-size:13px; color:var(--text2); margin:0 0 16px;">Set your own targets for the four trackers below. You can change these anytime in Settings.</p>
+    <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:18px;">
+      <label style="font-size:13px; color:var(--text); display:flex; align-items:center; justify-content:space-between; gap:10px;">Workout minutes<input type="text" inputmode="numeric" id="onboardWorkout" style="width:80px; text-align:right;" /></label>
+      <label style="font-size:13px; color:var(--text); display:flex; align-items:center; justify-content:space-between; gap:10px;">Hydration goal (oz)<input type="text" inputmode="numeric" id="onboardHydration" style="width:80px; text-align:right;" /></label>
+      <label style="font-size:13px; color:var(--text); display:flex; align-items:center; justify-content:space-between; gap:10px;">Focus/reset minutes<input type="text" inputmode="numeric" id="onboardGtd" style="width:80px; text-align:right;" /></label>
+      <label style="font-size:13px; color:var(--text); display:flex; align-items:center; justify-content:space-between; gap:10px;">Restorative minutes<input type="text" inputmode="numeric" id="onboardRest" style="width:80px; text-align:right;" /></label>
+    </div>
+    <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+      <button type="button" id="onboardSkip" style="font-size:13px;">Use these defaults</button>
+      <button type="button" id="onboardSave" style="font-size:13px; background:var(--tracker-accent); border-color:var(--tracker-accent); color:#fff;">Save &amp; start</button>
+    </div>
+  </div>
+</div>
+
+<div id="personalizePrompt" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:1000; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:var(--surface); border-radius:var(--radius-lg); padding:20px; max-width:380px; width:100%; box-shadow:0 10px 40px rgba(0,0,0,0.3);">
+    <h2 style="margin:0 0 6px; font-size:17px; color:var(--text);">Personalize your Rhythm Quest</h2>
+    <p style="font-size:13px; color:var(--text2); margin:0 0 14px;">What should we call you? Your name will show up in the daily rhythm's questions and prompts.</p>
+    <input type="text" id="personalizePromptInput" placeholder="Your name" style="margin-bottom:16px;" />
+    <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+      <button type="button" id="personalizePromptCancel" style="font-size:13px;">Cancel</button>
+      <button type="button" id="personalizePromptSave" style="font-size:13px; background:var(--tracker-accent); border-color:var(--tracker-accent); color:#fff;">Save</button>
+    </div>
+  </div>
+</div>
+
+<div id="resetDayConfirm" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:1000; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:var(--surface); border-radius:var(--radius-lg); padding:20px; max-width:400px; width:100%; box-shadow:0 10px 40px rgba(0,0,0,0.3);">
+    <h2 id="resetDayConfirmTitle" style="margin:0 0 6px; font-size:17px; color:var(--text);">Reset this day?</h2>
+    <p style="font-size:13px; color:var(--text2); margin:0 0 4px;">You're about to clear <strong id="resetDayConfirmDate" style="color:var(--text);"></strong> — every checkmark, tracker count, rating and note for that day.</p>
+    <p style="font-size:13px; color:var(--text2); margin:0 0 16px;">Other days, your points balance history, and your redemption history are not affected. This can't be undone.</p>
+    <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+      <button type="button" id="resetDayCancel" style="font-size:13px;">Cancel</button>
+      <button type="button" id="resetDayConfirmBtn" style="font-size:13px; background:var(--pending-border); border-color:var(--pending-border); color:#fff;">Reset day</button>
+    </div>
   </div>
 </div>
 
@@ -271,7 +603,8 @@
     'droplet': '<path d="M12 3c4 5 6 7.5 6 10.5a6 6 0 0 1-12 0C6 10.5 8 8 12 3z"/>',
     'power': '<path d="M12 4v8"/><path d="M7.5 7a7 7 0 1 0 9 0"/>',
     'sun': '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>',
-    'wind': '<path d="M4 8h11a2.5 2.5 0 1 0-2.5-2.5"/><path d="M4 12h15a2.5 2.5 0 1 1-2.5 2.5"/><path d="M4 16h9a2 2 0 1 1-2 2"/>'
+    'wind': '<path d="M4 8h11a2.5 2.5 0 1 0-2.5-2.5"/><path d="M4 12h15a2.5 2.5 0 1 1-2.5 2.5"/><path d="M4 16h9a2 2 0 1 1-2 2"/>',
+    'x': '<path d="M18 6 6 18"/><path d="M6 6l12 12"/>'
   };
   function svgIcon(name, size, color){
     const p = ICONS[name] || '';
@@ -486,44 +819,864 @@ function pickDevotional(iso, biasTheme){
     const throughToday = (isVacay(selectedISO) ? [] : [getDay(selectedISO)]).concat(recentDaysFor(selectedISO, 6));
     const tomorrowBias = suggestTheme(throughToday);
     const suggestEl = document.getElementById('devSuggest');
+    const nm = userName();
     if(tomorrowBias){
       const leanLabel = {burnout:'rest and recovery', overwhelm:'steadiness amid overwhelm', trust:'trust in God', leadership:'grounded leadership', faith:'daily faith'}[tomorrowBias];
-      suggestEl.textContent = 'Tomorrow leans toward ' + leanLabel + ', based on your recent days. Open the app tomorrow to receive it.';
+      suggestEl.textContent = (nm ? nm+', tomorrow' : 'Tomorrow') + ' leans toward ' + leanLabel + ', based on your recent days. Open the app tomorrow to receive it.';
       suggestEl.style.display = 'block';
     } else {
-      suggestEl.textContent = 'Your week looks steady \u2014 tomorrow continues the regular rotation through all themes.';
+      suggestEl.textContent = 'Your week looks steady' + (nm ? ', '+nm : '') + ' \u2014 tomorrow continues the regular rotation through all themes.';
       suggestEl.style.display = 'block';
     }
   }
 
-  const GTD_GOAL = 90;
-  const WORKOUT_GOAL = 45;
-  const HYDRATION_GOAL = 80;
-  const REST_GOAL = 120;
+  // Personal goals: each of these reads from prefs.goals (per-browser, so every
+  // person running their own copy of this app sets their own targets), falling
+  // back to the original defaults for anyone who hasn't set one yet.
+  function GTD_GOAL(){ return (prefs.goals && prefs.goals.gtd) || 90; }
+  function WORKOUT_GOAL(){ return (prefs.goals && prefs.goals.workout) || 45; }
+  function HYDRATION_GOAL(){ return (prefs.goals && prefs.goals.hydration) || 80; }
+  function REST_GOAL(){ return (prefs.goals && prefs.goals.rest) || 120; }
   const PREFIX = "drd_";
 
-  const COLORS = {
-    workout:   {fill:'#FAECE7', stroke:'#D85A30', icon:'#993C1D', bar:'#D85A30'},
-    reflect_am:{fill:'#FAEEDA', stroke:'#EF9F27', icon:'#854F0B', bar:'#EF9F27'},
-    meditate:  {fill:'#EEEDFE', stroke:'#7F77DD', icon:'#3C3489', bar:'#7F77DD'},
-    eat:       {fill:'#E1F5EE', stroke:'#1D9E75', icon:'#0F6E56', bar:'#1D9E75'},
-    hydrate:   {fill:'#E6F1FB', stroke:'#378ADD', icon:'#0C447C', bar:'#378ADD'},
-    reset:     {fill:'#E6F1FB', stroke:'#378ADD', icon:'#0C447C', bar:'#378ADD'},
-    shutdown:  {fill:'#FBEAF0', stroke:'#D4537E', icon:'#993556', bar:'#D4537E'}
+  const THEMES = {
+    classic: {
+      label: 'Classic', vivid: false,
+      light: { bg:'#faf9f5', surface:'#ffffff', surface2:'#f1efe8', text:'#1a1a18', text2:'#57564f', text3:'#66655f',
+        border:'rgba(0,0,0,0.12)', border2:'rgba(0,0,0,0.22)', radiusMd:'8px', radiusLg:'12px',
+        successBg:'#e1f5ee', successText:'#0f6e56', rewardBg:'#fff7e0', rewardBorder:'#d1a916', rewardText:'#7a5b00',
+        habitBg:'#e1f5ee', habitBorder:'#1d9e75', habitText:'#0f6e56', pendingBg:'#faeeda', pendingBorder:'#d98f1b', pendingText:'#854f0b',
+        trackerAccent:'#1d9e75', marketplaceAccent:'#b6931a', configureAccent:'#7f77dd',
+        shadowSm:'0 1px 3px rgba(0,0,0,0.06)', shadowMd:'0 4px 10px rgba(0,0,0,0.1)',
+        titleGrad:'linear-gradient(90deg, #1D9E75, #378ADD 45%, #7F77DD 75%, #D4537E)', barGrad:'#1D9E75' },
+      dark: { bg:'#1f1e1b', surface:'#2a2926', surface2:'#34322e', text:'#f5f3ee', text2:'#c2bfb6', text3:'#a8a69d',
+        border:'rgba(255,255,255,0.14)', border2:'rgba(255,255,255,0.26)', radiusMd:'8px', radiusLg:'12px',
+        successBg:'#085041', successText:'#9fe1cb', rewardBg:'#3a2e05', rewardBorder:'#b6931a', rewardText:'#f0d77b',
+        habitBg:'#0a3b2e', habitBorder:'#1d9e75', habitText:'#9fe1cb', pendingBg:'#3a2a05', pendingBorder:'#d98f1b', pendingText:'#f0c77b',
+        trackerAccent:'#3fc79a', marketplaceAccent:'#f0d77b', configureAccent:'#a29bf0',
+        shadowSm:'0 1px 4px rgba(0,0,0,0.3)', shadowMd:'0 6px 16px rgba(0,0,0,0.4)',
+        titleGrad:'linear-gradient(90deg, #3fc79a, #5fa8e8 45%, #a29bf0 75%, #e88ab0)', barGrad:'#3fc79a' },
+      colors: {
+        workout:   {fill:'#FAECE7', stroke:'#D85A30', icon:'#993C1D', bar:'#D85A30'},
+        reflect_am:{fill:'#FAEEDA', stroke:'#EF9F27', icon:'#854F0B', bar:'#EF9F27'},
+        meditate:  {fill:'#EEEDFE', stroke:'#7F77DD', icon:'#3C3489', bar:'#7F77DD'},
+        eat:       {fill:'#E1F5EE', stroke:'#1D9E75', icon:'#0F6E56', bar:'#1D9E75'},
+        hydrate:   {fill:'#E6F1FB', stroke:'#378ADD', icon:'#0C447C', bar:'#378ADD'},
+        reset:     {fill:'#E6F1FB', stroke:'#378ADD', icon:'#0C447C', bar:'#378ADD'},
+        shutdown:  {fill:'#FBEAF0', stroke:'#D4537E', icon:'#993556', bar:'#D4537E'}
+      }
+    },
+    bold: {
+      label: 'Bold Sunset', vivid: true,
+      light: { bg:'#f5f3ff', surface:'#ffffff', surface2:'#ece7fb', text:'#17102b', text2:'#4a3f68', text3:'#5c5178',
+        border:'rgba(30,10,60,0.14)', border2:'rgba(30,10,60,0.26)', radiusMd:'10px', radiusLg:'16px',
+        successBg:'#d3fae6', successText:'#027a4a', rewardBg:'#fff2cf', rewardBorder:'#F5A100', rewardText:'#7a4c00',
+        habitBg:'#d3fae6', habitBorder:'#10B981', habitText:'#027a4a', pendingBg:'#ffe9d6', pendingBorder:'#FF5A36', pendingText:'#9c2b0e',
+        trackerAccent:'#8B5CF6', marketplaceAccent:'#F5A100', configureAccent:'#EC4899',
+        shadowSm:'0 2px 8px rgba(76,29,149,0.08)', shadowMd:'0 6px 20px rgba(76,29,149,0.14)',
+        titleGrad:'linear-gradient(90deg, #FF5A36, #F5A100 30%, #8B5CF6 60%, #EC4899 85%)', barGrad:'linear-gradient(90deg,#FF5A36,#F5A100,#8B5CF6)' },
+      dark: { bg:'#14101f', surface:'#1f1a30', surface2:'#29223e', text:'#f5f2ff', text2:'#c8bfe6', text3:'#a99ed1',
+        border:'rgba(255,255,255,0.14)', border2:'rgba(255,255,255,0.26)', radiusMd:'10px', radiusLg:'16px',
+        successBg:'#063d29', successText:'#4fe3ad', rewardBg:'#402b00', rewardBorder:'#F5A100', rewardText:'#ffcf5c',
+        habitBg:'#063d29', habitBorder:'#10B981', habitText:'#4fe3ad', pendingBg:'#401704', pendingBorder:'#FF7A57', pendingText:'#ffb08e',
+        trackerAccent:'#A78BFA', marketplaceAccent:'#ffcf5c', configureAccent:'#F472B6',
+        shadowSm:'0 2px 10px rgba(0,0,0,0.35)', shadowMd:'0 8px 26px rgba(0,0,0,0.45)',
+        titleGrad:'linear-gradient(90deg, #FF7A57, #ffcf5c 30%, #A78BFA 60%, #F472B6 85%)', barGrad:'linear-gradient(90deg,#FF7A57,#ffcf5c,#A78BFA)' },
+      colors: {
+        workout:   {fill:'#FF5A36', stroke:'#FF5A36', icon:'#ffffff', bar:'#FF5A36'},
+        reflect_am:{fill:'#F5A100', stroke:'#F5A100', icon:'#2b1600', bar:'#F5A100'},
+        meditate:  {fill:'#8B5CF6', stroke:'#8B5CF6', icon:'#ffffff', bar:'#8B5CF6'},
+        eat:       {fill:'#10B981', stroke:'#10B981', icon:'#ffffff', bar:'#10B981'},
+        hydrate:   {fill:'#0EA5E9', stroke:'#0EA5E9', icon:'#ffffff', bar:'#0EA5E9'},
+        reset:     {fill:'#06B6D4', stroke:'#06B6D4', icon:'#ffffff', bar:'#06B6D4'},
+        shutdown:  {fill:'#EC4899', stroke:'#EC4899', icon:'#ffffff', bar:'#EC4899'}
+      }
+    },
+    ocean: {
+      label: 'Ocean', vivid: true,
+      light: { bg:'#f0f7fa', surface:'#ffffff', surface2:'#e2f1f7', text:'#0d2b36', text2:'#3d5a66', text3:'#4d6b77',
+        border:'rgba(0,40,60,0.12)', border2:'rgba(0,40,60,0.24)', radiusMd:'10px', radiusLg:'16px',
+        successBg:'#d7f5ec', successText:'#04785a', rewardBg:'#fff3d6', rewardBorder:'#e0a52c', rewardText:'#7a5400',
+        habitBg:'#d7f5ec', habitBorder:'#12b892', habitText:'#04785a', pendingBg:'#ffe8d2', pendingBorder:'#f2854a', pendingText:'#8a3a0d',
+        trackerAccent:'#0891b2', marketplaceAccent:'#e0a52c', configureAccent:'#0e7490',
+        shadowSm:'0 2px 8px rgba(4,60,80,0.1)', shadowMd:'0 6px 18px rgba(4,60,80,0.16)',
+        titleGrad:'linear-gradient(90deg, #0891b2, #0EA5E9 35%, #14B8A6 70%, #4C6EF5)', barGrad:'linear-gradient(90deg,#0891b2,#14B8A6,#4C6EF5)' },
+      dark: { bg:'#071b24', surface:'#0f2c38', surface2:'#153a48', text:'#e6f4f9', text2:'#a9c8d3', text3:'#8bb0bd',
+        border:'rgba(255,255,255,0.14)', border2:'rgba(255,255,255,0.26)', radiusMd:'10px', radiusLg:'16px',
+        successBg:'#063f31', successText:'#5eeac0', rewardBg:'#3a2a05', rewardBorder:'#e0a52c', rewardText:'#f0cf7b',
+        habitBg:'#063f31', habitBorder:'#12b892', habitText:'#5eeac0', pendingBg:'#3a1f08', pendingBorder:'#f2854a', pendingText:'#ffb98a',
+        trackerAccent:'#38bdf8', marketplaceAccent:'#f0cf7b', configureAccent:'#22d3ee',
+        shadowSm:'0 2px 10px rgba(0,0,0,0.35)', shadowMd:'0 8px 24px rgba(0,0,0,0.45)',
+        titleGrad:'linear-gradient(90deg, #38bdf8, #5eead4 40%, #818cf8 75%, #22d3ee)', barGrad:'linear-gradient(90deg,#38bdf8,#5eead4,#818cf8)' },
+      colors: {
+        workout:   {fill:'#FF7A59', stroke:'#FF7A59', icon:'#ffffff', bar:'#FF7A59'},
+        reflect_am:{fill:'#F2B134', stroke:'#F2B134', icon:'#3d2600', bar:'#F2B134'},
+        meditate:  {fill:'#4C6EF5', stroke:'#4C6EF5', icon:'#ffffff', bar:'#4C6EF5'},
+        eat:       {fill:'#14B8A6', stroke:'#14B8A6', icon:'#ffffff', bar:'#14B8A6'},
+        hydrate:   {fill:'#0EA5E9', stroke:'#0EA5E9', icon:'#ffffff', bar:'#0EA5E9'},
+        reset:     {fill:'#06B6D4', stroke:'#06B6D4', icon:'#ffffff', bar:'#06B6D4'},
+        shutdown:  {fill:'#1E3A8A', stroke:'#1E3A8A', icon:'#ffffff', bar:'#1E3A8A'}
+      }
+    },
+    forest: {
+      label: 'Forest', vivid: true,
+      light: { bg:'#f4f7ef', surface:'#ffffff', surface2:'#e8f0dc', text:'#1b2a14', text2:'#4a5c3d', text3:'#5c6f4d',
+        border:'rgba(20,40,0,0.12)', border2:'rgba(20,40,0,0.24)', radiusMd:'10px', radiusLg:'16px',
+        successBg:'#dff3d8', successText:'#2f7d32', rewardBg:'#fff3d0', rewardBorder:'#c9962c', rewardText:'#6b4d00',
+        habitBg:'#dff3d8', habitBorder:'#4c9a2a', habitText:'#2f7d32', pendingBg:'#f7e6cf', pendingBorder:'#c1752e', pendingText:'#7a3f0d',
+        trackerAccent:'#4c9a2a', marketplaceAccent:'#c9962c', configureAccent:'#6b8e23',
+        shadowSm:'0 2px 8px rgba(20,40,0,0.08)', shadowMd:'0 6px 18px rgba(20,40,0,0.14)',
+        titleGrad:'linear-gradient(90deg, #C1592A, #D9A404 35%, #4C9A2A 70%, #3E7CB1)', barGrad:'linear-gradient(90deg,#C1592A,#4C9A2A,#3E7CB1)' },
+      dark: { bg:'#10160c', surface:'#1a2314', surface2:'#22301a', text:'#eef5e6', text2:'#b7c7a8', text3:'#9bb08a',
+        border:'rgba(255,255,255,0.14)', border2:'rgba(255,255,255,0.26)', radiusMd:'10px', radiusLg:'16px',
+        successBg:'#1f4d1a', successText:'#8fe08a', rewardBg:'#3a2c05', rewardBorder:'#c9962c', rewardText:'#f0cf7b',
+        habitBg:'#1f4d1a', habitBorder:'#4c9a2a', habitText:'#8fe08a', pendingBg:'#3a2205', pendingBorder:'#c1752e', pendingText:'#f0b47b',
+        trackerAccent:'#7bc95a', marketplaceAccent:'#f0cf7b', configureAccent:'#a3d977',
+        shadowSm:'0 2px 10px rgba(0,0,0,0.35)', shadowMd:'0 8px 24px rgba(0,0,0,0.45)',
+        titleGrad:'linear-gradient(90deg, #e07a4e, #f0cf7b 35%, #7bc95a 70%, #6fb3e0)', barGrad:'linear-gradient(90deg,#e07a4e,#7bc95a,#6fb3e0)' },
+      colors: {
+        workout:   {fill:'#C1592A', stroke:'#C1592A', icon:'#ffffff', bar:'#C1592A'},
+        reflect_am:{fill:'#D9A404', stroke:'#D9A404', icon:'#2b1f00', bar:'#D9A404'},
+        meditate:  {fill:'#7C6BA6', stroke:'#7C6BA6', icon:'#ffffff', bar:'#7C6BA6'},
+        eat:       {fill:'#4C9A2A', stroke:'#4C9A2A', icon:'#ffffff', bar:'#4C9A2A'},
+        hydrate:   {fill:'#3E7CB1', stroke:'#3E7CB1', icon:'#ffffff', bar:'#3E7CB1'},
+        reset:     {fill:'#6FA287', stroke:'#6FA287', icon:'#ffffff', bar:'#6FA287'},
+        shutdown:  {fill:'#7A3B2E', stroke:'#7A3B2E', icon:'#ffffff', bar:'#7A3B2E'}
+      }
+    }
   };
+  const THEME_VAR_MAP = {
+    bg:'--bg', surface:'--surface', surface2:'--surface2', text:'--text', text2:'--text2', text3:'--text3',
+    border:'--border', border2:'--border2', radiusMd:'--radius-md', radiusLg:'--radius-lg',
+    successBg:'--success-bg', successText:'--success-text', rewardBg:'--reward-bg', rewardBorder:'--reward-border', rewardText:'--reward-text',
+    habitBg:'--habit-bg', habitBorder:'--habit-border', habitText:'--habit-text', pendingBg:'--pending-bg', pendingBorder:'--pending-border', pendingText:'--pending-text',
+    trackerAccent:'--tracker-accent', marketplaceAccent:'--marketplace-accent', configureAccent:'--configure-accent',
+    shadowSm:'--shadow-sm', shadowMd:'--shadow-md', titleGrad:'--title-grad', barGrad:'--bar-grad'
+  };
+  let COLORS = THEMES.classic.colors;
 
   function lsGet(key){ try { const v = localStorage.getItem(PREFIX+key); return v?JSON.parse(v):null; } catch(e){ return null; } }
   function lsSet(key, val){ try { localStorage.setItem(PREFIX+key, JSON.stringify(val)); return true; } catch(e){ console.error(e); return false; } }
 
-  function addMin(hhmm, mins){
-    const [h,m] = hhmm.split(':').map(Number);
-    let t = ((h*60+m+mins)%1440+1440)%1440;
-    return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+  /* ===== Reward system: customizable habits + points + redemption marketplace =====
+     Point values are read live at balance-calculation time, not locked in per day.
+     That keeps this consistent with the rest of the app (streak/rate are also
+     recomputed fresh from current data), and means editing a habit's point value
+     rescales its whole history — simplest mental model for a personal habit tracker.
+     Redemption *cost* is the one thing captured at the moment of redeeming, so a
+     later price change never rewrites what you already spent. */
+  const CORE_HABIT_LABELS = {workout:'Workout', reflect_am:'Morning reflection', meditate:'Meditation', eat:'Mindful meal', hydrate:'Hydration', reset:'Work-stress reset / Restoration', shutdown:'Shutdown ritual'};
+  const CORE_HABIT_KEYS = Object.keys(CORE_HABIT_LABELS);
+
+  function escapeHtml(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  function defaultCustomHabits(){
+    return [
+      {id:'water_meals', label:'Drink 8oz of water with each meal', points:10, active:true, schedule:{type:'daily'}},
+      {id:'multivitamin', label:'Take daily multivitamin', points:5, active:true, schedule:{type:'daily'}},
+      {id:'swap_snack', label:'Swap chips for fruit', points:5, active:true, schedule:{type:'daily'}},
+      {id:'sleep7', label:'Sleep 7+ hours', points:10, active:true, schedule:{type:'daily'}}
+    ];
   }
-  function fmtTime(hhmm){
-    let [h,m] = hhmm.split(':').map(Number);
-    const ap = h>=12?'PM':'AM'; let hh=h%12; if(hh===0) hh=12;
-    return hh+':'+String(m).padStart(2,'0')+' '+ap;
+  function defaultRewards(){
+    return [
+      {id:'drink', label:'A drink (alcohol)', cost:100, active:true},
+      {id:'skip_workout', label:'Skip a workout day, guilt-free', cost:80, active:true},
+      {id:'chocolate', label:'Chocolate treat', cost:40, active:true},
+      {id:'massage', label:'Get a massage', cost:300, active:true},
+      {id:'facial', label:'Get a facial', cost:250, active:true}
+    ];
+  }
+  function getHabitPoints(){
+    const defaults = {workout:10, reflect_am:10, meditate:10, eat:10, hydrate:10, reset_weekday:10, reset_weekend:10, shutdown:10};
+    const saved = lsGet('habitPoints') || {};
+    // Back-compat: earlier versions kept one shared point value for the "reset" slot
+    // (GTD on weekdays, Restoration on weekends/vacation). Carry that old value over
+    // to both new fields the first time this is read, rather than resetting to 10.
+    if(saved.reset !== undefined){
+      if(saved.reset_weekday === undefined) saved.reset_weekday = saved.reset;
+      if(saved.reset_weekend === undefined) saved.reset_weekend = saved.reset;
+    }
+    return Object.assign({}, defaults, saved);
+  }
+  function setHabitPoints(p){ lsSet('habitPoints', p); }
+  function getCustomHabits(){
+    const c = lsGet('customHabits');
+    if(c === null){ const d = defaultCustomHabits(); lsSet('customHabits', d); return d; }
+    return c;
+  }
+  function setCustomHabits(list){ lsSet('customHabits', list); }
+  function getRewards(){
+    const r = lsGet('rewards');
+    if(r === null){ const d = defaultRewards(); lsSet('rewards', d); return d; }
+    return r;
+  }
+  function setRewards(list){ lsSet('rewards', list); }
+  function getRedemptions(){ return lsGet('redemptions') || []; }
+  function setRedemptions(list){ lsSet('redemptions', list); }
+  // Holding area: a reward set aside before it's finally redeemed. Nothing is deducted
+  // until the hold is confirmed — it's a wishlist, not a reservation of points.
+  function getHolding(){ return lsGet('holding') || []; }
+  function setHolding(list){ lsSet('holding', list); }
+
+  function allDayKeys(){
+    const out = [];
+    const marker = PREFIX+'day:';
+    for(let i=0;i<localStorage.length;i++){
+      const k = localStorage.key(i);
+      if(k && k.indexOf(marker)===0) out.push(k.slice(marker.length));
+    }
+    return out;
+  }
+
+  function computePointsBalance(){
+    const corePts = getHabitPoints();
+    const customMap = {};
+    getCustomHabits().forEach(h => { customMap[h.id] = h; });
+    let earned = 0;
+    allDayKeys().forEach(iso => {
+      if(isVacay(iso) && !prefs.vacayPoints) return; // vacation days pause earning unless the toggle is on; streak stays paused either way
+      const day = getDay(iso);
+      if(!day) return;
+      Object.keys(day.checks||{}).forEach(k => {
+        if(!day.checks[k]) return;
+        if(k === 'reset'){
+          const rk = (isWeekend(iso) || isVacay(iso)) ? 'reset_weekend' : 'reset_weekday';
+          earned += (corePts[rk]||0);
+        } else {
+          earned += (corePts[k]||0);
+        }
+      });
+      Object.keys(day.custom||{}).forEach(id => { if(day.custom[id] && customMap[id]) earned += (customMap[id].points||0); });
+    });
+    let spent = 0;
+    getRedemptions().forEach(r => { spent += (r.cost||0); });
+    return {earned, spent, balance: earned-spent};
+  }
+
+  // ---- Side quest scheduling: a micro-habit can repeat daily, on specific weekdays,
+  // a flexible N-times-a-week, on specific date(s)/an "Nth weekday" of the month (e.g.
+  // "1st Saturday"), a flexible N-times-a-month, or just once on a specific date.
+  //
+  // "Specific day" patterns (daily, once, weekly-with-days, monthly-dayOfMonth/nthWeekday)
+  // are each their own independent occurrence — a plain per-day checkbox, so
+  // computePointsBalance (which just sums every day) awards points per occurrence with
+  // no extra logic. "Flexible" patterns (weekly/monthly with just a times-per-period
+  // count) are capped by the toggle below so only up to N days within the period ever
+  // hold a true value — again nothing extra needed for point totals to come out right. ----
+  function addDaysISO(iso, n){
+    const d = new Date(iso+'T00:00:00');
+    d.setDate(d.getDate()+n);
+    return localISO(d);
+  }
+  function weekRangeISO(iso){
+    const dow = dayOfWeek(iso);
+    const diff = dow === 0 ? -6 : 1 - dow; // shift back to Monday
+    const mon = addDaysISO(iso, diff);
+    return [mon, addDaysISO(mon, 6)];
+  }
+  function monthRangeISO(iso){
+    const d = new Date(iso+'T00:00:00');
+    const first = new Date(d.getFullYear(), d.getMonth(), 1);
+    const last = new Date(d.getFullYear(), d.getMonth()+1, 0);
+    return [localISO(first), localISO(last)];
+  }
+  // Back-compat: habits saved by the earlier simple daily/weekly/monthly cadence picker
+  // only have h.cadence — translate that into an equivalent schedule on the fly.
+  function normalizeSchedule(h){
+    if(h.schedule && h.schedule.type) return h.schedule;
+    const c = h.cadence || 'daily';
+    if(c === 'weekly') return {type:'weekly', days:[], timesPerWeek:1};
+    if(c === 'monthly') return {type:'monthly', monthlyMode:'flexible', timesPerMonth:1};
+    return {type:'daily'};
+  }
+  function isSpecificDayPattern(sch){
+    if(sch.type === 'daily' || sch.type === 'once') return true;
+    if(sch.type === 'weekly') return !!(sch.days && sch.days.length);
+    if(sch.type === 'monthly') return sch.monthlyMode === 'dayOfMonth' || sch.monthlyMode === 'nthWeekday';
+    return true;
+  }
+  function isNthWeekdayMatch(iso, nthWeek, weekday){
+    const d = new Date(iso+'T00:00:00');
+    if(d.getDay() !== weekday) return false;
+    const dom = d.getDate();
+    if(nthWeek === -1){
+      const next = new Date(d); next.setDate(dom+7);
+      return next.getMonth() !== d.getMonth();
+    }
+    return Math.ceil(dom/7) === nthWeek;
+  }
+  function countChecksInRange(h, range){
+    return allDayKeys().filter(k => k >= range[0] && k <= range[1]).reduce((n,k) => {
+      const d = getDay(k);
+      return n + ((d && d.custom && d.custom[h.id]) ? 1 : 0);
+    }, 0);
+  }
+  function findDoneDayInRange(h, startISO, endISO){
+    if(startISO > endISO) return null;
+    return allDayKeys().find(k => {
+      if(k < startISO || k > endISO) return false;
+      const d = getDay(k);
+      return !!(d && d.custom && d.custom[h.id]);
+    }) || null;
+  }
+  // Is this habit scheduled to appear at all on `iso`, and if so is it done — with an
+  // optional {count, quota} progress readout for the flexible N-times-a-period patterns.
+  function habitStatus(h, iso){
+    const sch = normalizeSchedule(h);
+    if(sch.type === 'daily'){
+      const day = getDay(iso);
+      return {scheduled:true, done: !!(day && day.custom && day.custom[h.id]), progress:null};
+    }
+    if(sch.type === 'once'){
+      const onceDate = sch.onceDate || todayISO();
+      const doneDay = findDoneDayInRange(h, onceDate, iso > todayISO() ? iso : todayISO());
+      const done = !!doneDay;
+      const scheduled = done ? (iso === doneDay) : (iso === onceDate || (iso > onceDate && iso <= todayISO()));
+      return {scheduled, done, progress:null};
+    }
+    if(sch.type === 'weekly'){
+      if(sch.days && sch.days.length){
+        const scheduled = sch.days.indexOf(dayOfWeek(iso)) !== -1;
+        const day = getDay(iso);
+        return {scheduled, done: !!(day && day.custom && day.custom[h.id]), progress:null};
+      }
+      const quota = Math.max(1, sch.timesPerWeek||1);
+      const count = countChecksInRange(h, weekRangeISO(iso));
+      return {scheduled:true, done: count>=quota, progress:{count, quota}};
+    }
+    // monthly
+    if(sch.monthlyMode === 'dayOfMonth'){
+      const dom = new Date(iso+'T00:00:00').getDate();
+      const scheduled = (sch.dayOfMonth||[]).indexOf(dom) !== -1;
+      const day = getDay(iso);
+      return {scheduled, done: !!(day && day.custom && day.custom[h.id]), progress:null};
+    }
+    if(sch.monthlyMode === 'nthWeekday'){
+      const scheduled = isNthWeekdayMatch(iso, sch.nthWeek===undefined?1:sch.nthWeek, sch.nthWeekday===undefined?6:sch.nthWeekday);
+      const day = getDay(iso);
+      return {scheduled, done: !!(day && day.custom && day.custom[h.id]), progress:null};
+    }
+    const quota = Math.max(1, sch.timesPerMonth||1);
+    const count = countChecksInRange(h, monthRangeISO(iso));
+    return {scheduled:true, done: count>=quota, progress:{count, quota}};
+  }
+  function describeSchedule(sch){
+    if(sch.type === 'daily') return 'Daily';
+    if(sch.type === 'once') return 'One-time' + (sch.onceDate ? ' · '+fmtShortDate(sch.onceDate) : '');
+    if(sch.type === 'weekly'){
+      if(sch.days && sch.days.length){
+        const abbr = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+        return sch.days.slice().sort().map(d=>abbr[d]).join('/');
+      }
+      return (sch.timesPerWeek||1)+'x/week';
+    }
+    if(sch.monthlyMode === 'dayOfMonth') return 'Day '+(sch.dayOfMonth||[]).join(', ')+' of month';
+    if(sch.monthlyMode === 'nthWeekday'){
+      const nth = {1:'1st',2:'2nd',3:'3rd',4:'4th'}[sch.nthWeek] || (sch.nthWeek===-1?'Last':(sch.nthWeek+'th'));
+      const wd = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][sch.nthWeekday===undefined?6:sch.nthWeekday];
+      return nth+' '+wd;
+    }
+    return (sch.timesPerMonth||1)+'x/month';
+  }
+  function fmtShortDate(iso){
+    return new Date(iso+'T00:00:00').toLocaleDateString(undefined,{month:'short', day:'numeric'});
+  }
+  function toggleMicroHabit(h){
+    const sch = normalizeSchedule(h);
+    if(isSpecificDayPattern(sch)){
+      if(!state.custom) state.custom = {};
+      state.custom[h.id] = !state.custom[h.id];
+      setDay(selectedISO, state);
+      return habitStatus(h, selectedISO).done;
+    }
+    // Flexible N-times-a-period: unchecking today is always allowed; checking a new day
+    // is blocked once the period's quota is already met elsewhere.
+    const todayVal = !!(state.custom && state.custom[h.id]);
+    if(todayVal){
+      state.custom[h.id] = false;
+      setDay(selectedISO, state);
+      return habitStatus(h, selectedISO).done;
+    }
+    const range = sch.type === 'weekly' ? weekRangeISO(selectedISO) : monthRangeISO(selectedISO);
+    const quota = Math.max(1, (sch.type === 'weekly' ? sch.timesPerWeek : sch.timesPerMonth) || 1);
+    if(countChecksInRange(h, range) >= quota) return true;
+    if(!state.custom) state.custom = {};
+    state.custom[h.id] = true;
+    setDay(selectedISO, state);
+    return habitStatus(h, selectedISO).done;
+  }
+
+  function slugify(label){
+    const base = String(label).toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,40) || 'habit';
+    return base+'_'+Math.random().toString(36).slice(2,7);
+  }
+
+  function renderPoints(){
+    const {earned, spent, balance} = computePointsBalance();
+    const bar = document.getElementById('pointsBalance');
+    if(bar) bar.textContent = balance+' pts';
+    const rb = document.getElementById('rewardsBalance');
+    if(rb) rb.textContent = balance+' pts';
+    const es = document.getElementById('rewardsEarnedSpent');
+    if(es) es.textContent = earned+' earned all-time · '+spent+' redeemed';
+  }
+
+  function renderHabitPointsList(){
+    const coreWrap = document.getElementById('coreHabitPointsList');
+    const wrap = document.getElementById('habitPointsList');
+    if(!wrap || !coreWrap) return;
+    coreWrap.innerHTML = '';
+    wrap.innerHTML = '';
+    const corePts = getHabitPoints();
+    const toggleHTML = (id) => '<label class="toggle-switch" title="'+(isRhythmEnabled(id)?'On — tap to turn off':'Off — tap to turn on')+'"><input type="checkbox" data-enable="'+id+'" '+(isRhythmEnabled(id)?'checked':'')+' /><span class="toggle-track"></span></label>';
+    CORE_HABIT_KEYS.forEach(k => {
+      const row = document.createElement('div');
+      row.className = 'reward-row is-habit' + (isRhythmEnabled(k) ? '' : ' is-disabled');
+      if(k === 'reset'){
+        row.innerHTML =
+          '<div style="display:flex; flex-direction:column; gap:8px; width:100%;">'+
+            '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">'+
+              '<span style="font-size:13px;">'+CORE_HABIT_LABELS[k]+'</span>'+
+              toggleHTML(k)+
+            '</div>'+
+            '<div style="display:flex; flex-wrap:wrap; gap:8px 18px;">'+
+              '<label style="font-size:12px; color:var(--text2); display:flex; align-items:center; gap:6px;">Getting Things Done (GTD) focus — weekdays <input type="text" inputmode="numeric" data-core="reset_weekday" value="'+(corePts.reset_weekday||0)+'" style="width:52px;" /> pts</label>'+
+              '<label style="font-size:12px; color:var(--text2); display:flex; align-items:center; gap:6px;">Restoration — weekends &amp; vacation <input type="text" inputmode="numeric" data-core="reset_weekend" value="'+(corePts.reset_weekend||0)+'" style="width:52px;" /> pts</label>'+
+            '</div>'+
+          '</div>';
+      } else {
+        row.innerHTML = '<span style="font-size:13px;">'+CORE_HABIT_LABELS[k]+'</span>'+
+          '<span style="display:flex; align-items:center; gap:12px;">'+
+            '<span style="display:flex; align-items:center; gap:6px;"><input type="text" inputmode="numeric" data-core="'+k+'" value="'+(corePts[k]||0)+'" /><span style="font-size:12px; color:var(--text2);">pts</span></span>'+
+            toggleHTML(k)+
+          '</span>';
+      }
+      coreWrap.appendChild(row);
+    });
+    getCustomHabits().forEach(h => {
+      const row = document.createElement('div');
+      row.className = 'reward-row is-habit habit-card';
+      row.innerHTML =
+        '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">'+
+          '<span style="font-size:13px; font-weight:500;">'+escapeHtml(h.label)+'</span>'+
+          '<span style="display:flex; align-items:center; gap:6px; flex-shrink:0;">'+
+            '<input type="text" inputmode="numeric" data-custom="'+h.id+'" value="'+(h.points||0)+'" />'+
+            '<span style="font-size:12px; color:var(--text2);">pts</span>'+
+            '<button class="reward-remove" data-remove-habit="'+h.id+'" aria-label="Remove habit">✕</button>'+
+          '</span>'+
+        '</div>'+
+        '<div class="sched-row">'+scheduleEditorHTML(h)+'</div>';
+      wrap.appendChild(row);
+    });
+    coreWrap.querySelectorAll('[data-core]').forEach(inp => {
+      inp.addEventListener('change', () => {
+        const val = Math.max(0, parseInt(inp.value,10)||0);
+        const pts = getHabitPoints();
+        pts[inp.getAttribute('data-core')] = val;
+        setHabitPoints(pts);
+        inp.value = val;
+        renderPoints(); renderRewardsList(); renderHoldingList();
+      });
+    });
+    coreWrap.querySelectorAll('[data-enable]').forEach(cb => {
+      cb.addEventListener('change', () => {
+        const id = cb.getAttribute('data-enable');
+        if(!prefs.enabledRhythms) prefs.enabledRhythms = {};
+        prefs.enabledRhythms[id] = cb.checked;
+        setPrefs(prefs);
+        loadSelected();
+        renderAll();
+      });
+    });
+    wrap.querySelectorAll('[data-custom]').forEach(inp => {
+      inp.addEventListener('change', () => {
+        const val = Math.max(0, parseInt(inp.value,10)||0);
+        const list = getCustomHabits();
+        const h = list.find(x => x.id === inp.getAttribute('data-custom'));
+        if(h){ h.points = val; setCustomHabits(list); }
+        inp.value = val;
+        renderPoints(); renderRewardsList(); renderHoldingList();
+      });
+    });
+    wrap.querySelectorAll('[data-remove-habit]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-remove-habit');
+        setCustomHabits(getCustomHabits().filter(h => h.id !== id));
+        renderHabitPointsList(); renderBlocks(); renderPoints(); renderRewardsList(); renderHoldingList();
+      });
+    });
+    wireHabitScheduleEditor(wrap);
+  }
+
+  // Builds the "repeat" controls for one habit's Configure card, based on its current
+  // schedule. Re-rendered fresh any time the schedule changes, so each control always
+  // reflects the saved state and switching type/mode just swaps which controls show.
+  function scheduleEditorHTML(h){
+    const sch = normalizeSchedule(h);
+    const type = sch.type;
+    const dayAbbr = ['S','M','T','W','T','F','S'];
+    let html = '<select data-sched-type="'+h.id+'" aria-label="Repeat" title="Repeat">'+
+      '<option value="daily"'+(type==='daily'?' selected':'')+'>Every day</option>'+
+      '<option value="weekly"'+(type==='weekly'?' selected':'')+'>Weekly</option>'+
+      '<option value="monthly"'+(type==='monthly'?' selected':'')+'>Monthly</option>'+
+      '<option value="once"'+(type==='once'?' selected':'')+'>One time</option>'+
+    '</select>';
+    if(type === 'weekly'){
+      const specific = !!(sch.days && sch.days.length);
+      html += '<select data-sched-weekmode="'+h.id+'">'+
+        '<option value="specific"'+(specific?' selected':'')+'>On specific days</option>'+
+        '<option value="flexible"'+(!specific?' selected':'')+'>N times, any days</option>'+
+      '</select>';
+      if(specific){
+        html += '<span class="day-picker">';
+        for(let d=0; d<7; d++){
+          const on = sch.days.indexOf(d) !== -1;
+          html += '<button type="button" class="day-chip'+(on?' active':'')+'" data-sched-day="'+h.id+'" data-day="'+d+'" title="'+['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d]+'">'+dayAbbr[d]+'</button>';
+        }
+        html += '</span>';
+      } else {
+        html += '<input type="text" inputmode="numeric" class="sched-num" data-sched-weektimes="'+h.id+'" value="'+(sch.timesPerWeek||1)+'" title="Times per week" /><span class="sched-unit">x / week</span>';
+      }
+    } else if(type === 'monthly'){
+      const mode = sch.monthlyMode || 'flexible';
+      html += '<select data-sched-monthmode="'+h.id+'">'+
+        '<option value="flexible"'+(mode==='flexible'?' selected':'')+'>N times, any day</option>'+
+        '<option value="dayOfMonth"'+(mode==='dayOfMonth'?' selected':'')+'>Specific date(s)</option>'+
+        '<option value="nthWeekday"'+(mode==='nthWeekday'?' selected':'')+'>Nth weekday, e.g. 1st Saturday</option>'+
+      '</select>';
+      if(mode === 'flexible'){
+        html += '<input type="text" inputmode="numeric" class="sched-num" data-sched-monthtimes="'+h.id+'" value="'+(sch.timesPerMonth||1)+'" title="Times per month" /><span class="sched-unit">x / month</span>';
+      } else if(mode === 'dayOfMonth'){
+        html += '<input type="text" class="sched-text" data-sched-monthdays="'+h.id+'" value="'+((sch.dayOfMonth||[]).join(', '))+'" placeholder="e.g. 1, 15" title="Day(s) of month, comma-separated" />';
+      } else {
+        const nthWeek = sch.nthWeek===undefined?1:sch.nthWeek;
+        const nthWeekday = sch.nthWeekday===undefined?6:sch.nthWeekday;
+        html += '<select data-sched-nthweek="'+h.id+'">'+
+          [1,2,3,4,-1].map(n => '<option value="'+n+'"'+(nthWeek===n?' selected':'')+'>'+(n===-1?'Last':({1:'1st',2:'2nd',3:'3rd',4:'4th'}[n]))+'</option>').join('')+
+        '</select>'+
+        '<select data-sched-nthweekday="'+h.id+'">'+
+          ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((lbl,i) => '<option value="'+i+'"'+(nthWeekday===i?' selected':'')+'>'+lbl+'</option>').join('')+
+        '</select>';
+      }
+    } else if(type === 'once'){
+      html += '<input type="date" data-sched-oncedate="'+h.id+'" value="'+(sch.onceDate||todayISO())+'" />';
+    }
+    return html;
+  }
+
+  // Reads every schedule control currently in the DOM for habit `id` and rebuilds a
+  // fresh schedule object — used once per commit rather than patching one field at a
+  // time, so there's a single source of truth for "what does this card currently say".
+  function readScheduleFromControls(wrap, id){
+    const typeSel = wrap.querySelector('[data-sched-type="'+id+'"]');
+    const type = typeSel ? typeSel.value : 'daily';
+    if(type === 'daily') return {type:'daily'};
+    if(type === 'once'){
+      const dateEl = wrap.querySelector('[data-sched-oncedate="'+id+'"]');
+      return {type:'once', onceDate:(dateEl && dateEl.value) || todayISO()};
+    }
+    if(type === 'weekly'){
+      const modeEl = wrap.querySelector('[data-sched-weekmode="'+id+'"]');
+      const mode = modeEl ? modeEl.value : 'flexible';
+      if(mode === 'specific'){
+        const days = Array.from(wrap.querySelectorAll('[data-sched-day="'+id+'"].active')).map(b => parseInt(b.getAttribute('data-day'),10));
+        return {type:'weekly', days:days};
+      }
+      const timesEl = wrap.querySelector('[data-sched-weektimes="'+id+'"]');
+      const times = Math.max(1, Math.min(7, parseInt(timesEl && timesEl.value,10)||1));
+      return {type:'weekly', days:[], timesPerWeek:times};
+    }
+    const modeEl = wrap.querySelector('[data-sched-monthmode="'+id+'"]');
+    const mode = modeEl ? modeEl.value : 'flexible';
+    if(mode === 'dayOfMonth'){
+      const txtEl = wrap.querySelector('[data-sched-monthdays="'+id+'"]');
+      const days = (txtEl ? txtEl.value : '').split(',').map(s => parseInt(s.trim(),10)).filter(n => n>=1 && n<=31);
+      return {type:'monthly', monthlyMode:'dayOfMonth', dayOfMonth:days};
+    }
+    if(mode === 'nthWeekday'){
+      const weekEl = wrap.querySelector('[data-sched-nthweek="'+id+'"]');
+      const wdEl = wrap.querySelector('[data-sched-nthweekday="'+id+'"]');
+      return {type:'monthly', monthlyMode:'nthWeekday', nthWeek: parseInt(weekEl&&weekEl.value,10)||1, nthWeekday: parseInt(wdEl&&wdEl.value,10)||6};
+    }
+    const timesEl = wrap.querySelector('[data-sched-monthtimes="'+id+'"]');
+    const times = Math.max(1, Math.min(31, parseInt(timesEl && timesEl.value,10)||1));
+    return {type:'monthly', monthlyMode:'flexible', timesPerMonth:times};
+  }
+
+  function wireHabitScheduleEditor(wrap){
+    // Changing the repeat TYPE or a mode dropdown replaces the sub-controls entirely,
+    // so those get sensible fresh defaults rather than trying to read stale DOM.
+    wrap.querySelectorAll('[data-sched-type]').forEach(sel => {
+      sel.addEventListener('change', () => {
+        const id = sel.getAttribute('data-sched-type');
+        const list = getCustomHabits();
+        const h = list.find(x => x.id === id);
+        if(!h) return;
+        const type = sel.value;
+        if(type === 'daily') h.schedule = {type:'daily'};
+        else if(type === 'weekly') h.schedule = {type:'weekly', days:[], timesPerWeek:1};
+        else if(type === 'monthly') h.schedule = {type:'monthly', monthlyMode:'flexible', timesPerMonth:1};
+        else h.schedule = {type:'once', onceDate:todayISO()};
+        delete h.cadence;
+        setCustomHabits(list);
+        renderHabitPointsList(); renderBlocks(); renderStats(); renderHeatmap(); renderPoints(); renderRewardsList(); renderHoldingList();
+      });
+    });
+    wrap.querySelectorAll('[data-sched-weekmode]').forEach(sel => {
+      sel.addEventListener('change', () => {
+        const id = sel.getAttribute('data-sched-weekmode');
+        const list = getCustomHabits();
+        const h = list.find(x => x.id === id);
+        if(!h) return;
+        h.schedule = sel.value === 'specific' ? {type:'weekly', days:[1]} : {type:'weekly', days:[], timesPerWeek:1};
+        setCustomHabits(list);
+        renderHabitPointsList(); renderBlocks(); renderStats(); renderHeatmap(); renderPoints(); renderRewardsList(); renderHoldingList();
+      });
+    });
+    wrap.querySelectorAll('[data-sched-monthmode]').forEach(sel => {
+      sel.addEventListener('change', () => {
+        const id = sel.getAttribute('data-sched-monthmode');
+        const list = getCustomHabits();
+        const h = list.find(x => x.id === id);
+        if(!h) return;
+        const mode = sel.value;
+        if(mode === 'flexible') h.schedule = {type:'monthly', monthlyMode:'flexible', timesPerMonth:1};
+        else if(mode === 'dayOfMonth') h.schedule = {type:'monthly', monthlyMode:'dayOfMonth', dayOfMonth:[1]};
+        else h.schedule = {type:'monthly', monthlyMode:'nthWeekday', nthWeek:1, nthWeekday:6};
+        setCustomHabits(list);
+        renderHabitPointsList(); renderBlocks(); renderStats(); renderHeatmap(); renderPoints(); renderRewardsList(); renderHoldingList();
+      });
+    });
+    wrap.querySelectorAll('[data-sched-day]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.classList.toggle('active');
+        const id = btn.getAttribute('data-sched-day');
+        const list = getCustomHabits();
+        const h = list.find(x => x.id === id);
+        if(!h) return;
+        h.schedule = readScheduleFromControls(wrap, id);
+        setCustomHabits(list);
+        renderHabitPointsList(); renderBlocks(); renderStats(); renderHeatmap(); renderPoints(); renderRewardsList(); renderHoldingList();
+      });
+    });
+    ['data-sched-weektimes','data-sched-monthtimes','data-sched-monthdays','data-sched-nthweek','data-sched-nthweekday','data-sched-oncedate'].forEach(attr => {
+      wrap.querySelectorAll('['+attr+']').forEach(el => {
+        el.addEventListener('change', () => {
+          const id = el.getAttribute(attr);
+          const list = getCustomHabits();
+          const h = list.find(x => x.id === id);
+          if(!h) return;
+          h.schedule = readScheduleFromControls(wrap, id);
+          setCustomHabits(list);
+          renderHabitPointsList(); renderBlocks(); renderStats(); renderHeatmap(); renderPoints(); renderRewardsList(); renderHoldingList();
+        });
+      });
+    });
+  }
+
+  function wireHabitAdd(){
+    document.getElementById('addHabitBtn').addEventListener('click', () => {
+      const labelEl = document.getElementById('newHabitLabel');
+      const ptsEl = document.getElementById('newHabitPoints');
+      const typeEl = document.getElementById('newHabitType');
+      const label = labelEl.value.trim();
+      if(!label) return;
+      const points = Math.max(0, parseInt(ptsEl.value,10)||10);
+      const type = (typeEl && typeEl.value) || 'daily';
+      let schedule;
+      if(type === 'weekly') schedule = {type:'weekly', days:[], timesPerWeek:1};
+      else if(type === 'monthly') schedule = {type:'monthly', monthlyMode:'flexible', timesPerMonth:1};
+      else if(type === 'once') schedule = {type:'once', onceDate:todayISO()};
+      else schedule = {type:'daily'};
+      const list = getCustomHabits();
+      list.push({id:slugify(label), label:label, points:points, active:true, schedule:schedule});
+      setCustomHabits(list);
+      labelEl.value=''; ptsEl.value=''; if(typeEl) typeEl.value='daily';
+      renderHabitPointsList(); renderBlocks(); renderPoints(); renderRewardsList(); renderHoldingList(); renderRewardConfigList();
+    });
+  }
+
+  // Configure tab: edit each reward's cost, or remove it. No redeem action here —
+  // that lives in the Marketplace tab so day-to-day spending and setup stay separate.
+  function renderRewardConfigList(){
+    const wrap = document.getElementById('rewardConfigList');
+    if(!wrap) return;
+    wrap.innerHTML = '';
+    getRewards().forEach(r => {
+      const row = document.createElement('div');
+      row.className = 'reward-row is-reward';
+      row.innerHTML = '<span style="font-size:13px;">'+escapeHtml(r.label)+'</span>'+
+        '<span style="display:flex; align-items:center; gap:6px;">'+
+          '<input type="text" inputmode="numeric" class="reward-cost-input" data-reward-cost="'+r.id+'" value="'+(r.cost||0)+'" />'+
+          '<span style="font-size:12px; color:var(--text2);">pts</span>'+
+          '<button class="reward-remove" data-remove-reward="'+r.id+'" aria-label="Remove reward">✕</button>'+
+        '</span>';
+      wrap.appendChild(row);
+    });
+    wrap.querySelectorAll('[data-reward-cost]').forEach(inp => {
+      inp.addEventListener('change', () => {
+        const val = Math.max(0, parseInt(inp.value,10)||0);
+        const list = getRewards();
+        const r = list.find(x => x.id === inp.getAttribute('data-reward-cost'));
+        if(r){ r.cost = val; setRewards(list); }
+        inp.value = val;
+        renderRewardsList(); renderHoldingList();
+      });
+    });
+    wrap.querySelectorAll('[data-remove-reward]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-remove-reward');
+        setRewards(getRewards().filter(r => r.id !== id));
+        renderRewardConfigList(); renderRewardsList(); renderHoldingList();
+      });
+    });
+  }
+
+  function wireRewardAdd(){
+    document.getElementById('addRewardBtn').addEventListener('click', () => {
+      const labelEl = document.getElementById('newRewardLabel');
+      const costEl = document.getElementById('newRewardCost');
+      const label = labelEl.value.trim();
+      if(!label) return;
+      const cost = Math.max(0, parseInt(costEl.value,10)||50);
+      const list = getRewards();
+      list.push({id:slugify(label), label:label, cost:cost, active:true});
+      setRewards(list);
+      labelEl.value=''; costEl.value='';
+      renderRewardConfigList(); renderRewardsList(); renderHoldingList();
+    });
+  }
+
+  // Marketplace tab: redeem only. Editing/removing rewards happens in Configure.
+  function renderRewardsList(){
+    const wrap = document.getElementById('rewardsList');
+    if(!wrap) return;
+    wrap.innerHTML = '';
+    const {balance} = computePointsBalance();
+    const rewards = getRewards();
+    if(!rewards.length){ wrap.innerHTML = '<p style="font-size:13px; color:var(--text2); margin:0;">No rewards yet — add one in the Settings tab.</p>'; return; }
+    rewards.forEach(r => {
+      const afford = balance >= (r.cost||0);
+      const row = document.createElement('div');
+      row.className = 'reward-row is-reward';
+      row.innerHTML = '<span style="font-size:13px;">'+escapeHtml(r.label)+' <span style="color:var(--text2);">('+(r.cost||0)+' pts)</span></span>'+
+        '<span style="display:flex; align-items:center; gap:6px;">'+
+          '<button class="reward-hold" data-hold="'+r.id+'">Hold</button>'+
+          '<button class="reward-redeem" data-redeem="'+r.id+'" '+(afford?'':'disabled')+'>Redeem</button>'+
+        '</span>';
+      wrap.appendChild(row);
+    });
+    wrap.querySelectorAll('[data-redeem]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-redeem');
+        const reward = getRewards().find(r => r.id === id);
+        if(!reward) return;
+        const {balance} = computePointsBalance();
+        if(balance < (reward.cost||0)) return;
+        const list = getRedemptions();
+        list.unshift({id:'r_'+Date.now()+'_'+Math.random().toString(36).slice(2,6), rewardId:reward.id, label:reward.label, cost:reward.cost||0, iso:todayISO(), ts:Date.now()});
+        setRedemptions(list);
+        renderRewardsList(); renderHoldingList(); renderRedemptionHistory(); renderPoints();
+      });
+    });
+    wrap.querySelectorAll('[data-hold]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-hold');
+        const reward = getRewards().find(r => r.id === id);
+        if(!reward) return;
+        const list = getHolding();
+        list.push({id:'h_'+Date.now()+'_'+Math.random().toString(36).slice(2,6), rewardId:reward.id, label:reward.label, cost:reward.cost||0, addedIso:todayISO(), addedTs:Date.now()});
+        setHolding(list);
+        renderHoldingList();
+      });
+    });
+  }
+
+  // Holding area: rewards set aside for later. Confirming moves one to redemption
+  // history (deducting its held cost); removing just drops it, no cost either way.
+  function renderHoldingList(){
+    const wrap = document.getElementById('holdingList');
+    if(!wrap) return;
+    wrap.innerHTML = '';
+    const holding = getHolding();
+    if(!holding.length){ wrap.innerHTML = '<p style="font-size:13px; color:var(--text2); margin:0;">Nothing on hold. Use "Hold" above to set a reward aside for later.</p>'; return; }
+    const {balance} = computePointsBalance();
+    holding.forEach(h => {
+      const afford = balance >= (h.cost||0);
+      const row = document.createElement('div');
+      row.className = 'reward-row is-holding';
+      row.innerHTML = '<span style="font-size:13px;">'+escapeHtml(h.label)+' <span style="color:var(--text2);">('+(h.cost||0)+' pts)</span></span>'+
+        '<span style="display:flex; align-items:center; gap:6px;">'+
+          '<button class="reward-confirm" data-confirm-hold="'+h.id+'" '+(afford?'':'disabled')+'>Confirm</button>'+
+          '<button class="reward-remove" data-remove-hold="'+h.id+'" aria-label="Remove from holding">✕</button>'+
+        '</span>';
+      wrap.appendChild(row);
+    });
+    wrap.querySelectorAll('[data-confirm-hold]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-confirm-hold');
+        const list = getHolding();
+        const item = list.find(h => h.id === id);
+        if(!item) return;
+        const {balance} = computePointsBalance();
+        if(balance < (item.cost||0)) return;
+        const redemptions = getRedemptions();
+        redemptions.unshift({id:'r_'+Date.now()+'_'+Math.random().toString(36).slice(2,6), rewardId:item.rewardId, label:item.label, cost:item.cost||0, iso:todayISO(), ts:Date.now()});
+        setRedemptions(redemptions);
+        setHolding(list.filter(h => h.id !== id));
+        renderHoldingList(); renderRewardsList(); renderRedemptionHistory(); renderPoints();
+      });
+    });
+    wrap.querySelectorAll('[data-remove-hold]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-remove-hold');
+        setHolding(getHolding().filter(h => h.id !== id));
+        renderHoldingList();
+      });
+    });
+  }
+
+  const PAGE_TABS = ['tracker', 'marketplace', 'configure', 'about'];
+  function showPageTab(tab){
+    if(PAGE_TABS.indexOf(tab) === -1) tab = 'tracker';
+    document.getElementById('pageTracker').style.display = tab === 'tracker' ? 'block' : 'none';
+    document.getElementById('pageMarketplace').style.display = tab === 'marketplace' ? 'block' : 'none';
+    document.getElementById('pageConfigure').style.display = tab === 'configure' ? 'block' : 'none';
+    document.getElementById('pageAbout').style.display = tab === 'about' ? 'block' : 'none';
+    document.getElementById('pageTabTrackerBtn').classList.toggle('active', tab === 'tracker');
+    document.getElementById('pageTabMarketplaceBtn').classList.toggle('active', tab === 'marketplace');
+    document.getElementById('pageTabConfigureBtn').classList.toggle('active', tab === 'configure');
+    document.getElementById('pageTabAboutBtn').classList.toggle('active', tab === 'about');
+    lsSet('pageTab', tab);
+  }
+
+  function wirePageTabs(){
+    document.getElementById('pageTabTrackerBtn').addEventListener('click', () => showPageTab('tracker'));
+    document.getElementById('pageTabMarketplaceBtn').addEventListener('click', () => showPageTab('marketplace'));
+    document.getElementById('pageTabConfigureBtn').addEventListener('click', () => showPageTab('configure'));
+    document.getElementById('pageTabAboutBtn').addEventListener('click', () => showPageTab('about'));
+    showPageTab(lsGet('pageTab') || 'tracker');
+  }
+
+  function wireJumpNav(){
+    document.querySelectorAll('.jumpNav').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = document.getElementById(btn.getAttribute('data-jump'));
+        if(target && target.scrollIntoView) target.scrollIntoView({behavior:'smooth', block:'start'});
+      });
+    });
+  }
+
+  function renderRedemptionHistory(){
+    const wrap = document.getElementById('redemptionHistory');
+    if(!wrap) return;
+    const list = getRedemptions();
+    if(!list.length){ wrap.innerHTML = '<p style="font-size:13px; color:var(--text2); margin:0;">No redemptions yet.</p>'; return; }
+    wrap.innerHTML = list.slice(0,15).map(r => {
+      const d = new Date(r.ts||Date.now());
+      return '<div class="reward-history-row"><span>'+escapeHtml(r.label)+'</span><span>-'+(r.cost||0)+' pts · '+d.toLocaleDateString()+'</span></div>';
+    }).join('');
   }
 
   // ---- vacation ----
@@ -550,43 +1703,37 @@ function pickDevotional(iso, biasTheme){
     return count;
   }
 
-  function touchRange(startISO, endISO){
-    let a = startISO, b = endISO;
-    if(a > b){ const t=a; a=b; b=t; }
-    const cur = new Date(a+'T00:00:00');
-    const end = new Date(b+'T00:00:00');
-    while(cur <= end){
-      const iso = localISO(cur);
-      const d = getDay(iso) || blankDay();
-      setDay(iso, normalize(d));
-      cur.setDate(cur.getDate()+1);
-    }
-  }
-
-  function buildPractices(wake, iso){
-    const workout = addMin(wake,15), reflect = addMin(workout,45), med = addMin(reflect,30);
+  function buildPractices(iso){
     const vac = iso ? isVacay(iso) : false;
     const weekend = iso ? (isWeekend(iso) || vac) : false;
     const sunday = iso ? (dayOfWeek(iso) === 0 && !vac) : false;
     const resetDef = weekend
-      ? {id:'reset', name:'Rest & recharge', sub:'log restorative time today', iconName:'wind', time:'14:30', tracker:'rest'}
-      : {id:'reset', name:'Work-stress reset', sub:'5 min reset, plus 90 min GTD today', iconName:'wind', time:'14:30', tracker:'gtd'};
+      ? {id:'reset', name:'Rest & recharge', sub:'Log time spent fully off-duty today — a walk, a nap, reading, whatever actually recharges you', iconName:'wind', tracker:'rest'}
+      : {id:'reset', name:'Work-stress reset', sub:'A 5-min breather, then '+GTD_GOAL()+' min clearing your to-do backlog — the Getting Things Done ("GTD") method', iconName:'wind', tracker:'gtd'};
     const shutdownSub = sunday ? 'Weekly reflection — look back, look ahead'
       : (weekend ? 'Wind down; set 3 intentions for tomorrow' : "Close laptop, write tomorrow's top 3");
-    const shutdownDef = {id:'shutdown', name: weekend ? 'Evening wind-down' : 'Shutdown ritual', sub:shutdownSub, iconName:'power', time:'17:30', tracker: sunday ? 'weekly' : 'shutdown'};
-    return [
-      {id:'workout', name:'Workout', sub:'log actual minutes (target 45)', iconName:'barbell', time:workout, tracker:'workout'},
-      {id:'reflect_am', name:'Morning reflection', sub:'30 min, scripture, prayer, journaling', iconName:'sun', time:reflect},
-      {id:'meditate', name:'Meditation', sub:'15 min', iconName:'brain', time:med},
-      {id:'eat', name:'Mindful meal', sub:'rate how mindful you ate', iconName:'bowl', time:'14:00', tracker:'meal'},
-      {id:'hydrate', name:'Hydration', sub:'goal 80 oz across the day', iconName:'droplet', time:'14:00', tracker:'hydrate'},
+    const shutdownDef = vac
+      ? {id:'shutdown', name:'Sunset Wind-down', sub:'Bottle today’s best moments — no planning required', iconName:'confetti', tracker:'vacation'}
+      : {id:'shutdown', name: weekend ? 'Evening wind-down' : 'Shutdown ritual', sub:shutdownSub, iconName:'power', tracker: sunday ? 'weekly' : 'shutdown'};
+    const list = [
+      {id:'reflect_am', name:'Morning reflection', sub:'scripture, prayer, journaling', iconName:'sun'},
+      {id:'meditate', name:'Meditation', sub:'solitude and silence', iconName:'brain'},
+      {id:'workout', name:'Workout', sub:'log actual minutes (target '+WORKOUT_GOAL()+')', iconName:'barbell', tracker:'workout'},
+      {id:'eat', name:'Mindful meal', sub:'rate how mindful you ate', iconName:'bowl', tracker:'meal'},
+      {id:'hydrate', name:'Hydration', sub:'goal '+HYDRATION_GOAL()+' oz across the day', iconName:'droplet', tracker:'hydrate'},
       resetDef,
       shutdownDef
     ];
+    const enabled = (prefs && prefs.enabledRhythms) || {};
+    return list.filter(p => enabled[p.id] !== false);
   }
+  function isRhythmEnabled(id){ return !(prefs.enabledRhythms && prefs.enabledRhythms[id] === false); }
 
-  let PRACTICES = buildPractices('06:00');
-  const TOTAL = 7;
+  // Declared here (ahead of its later re-declaration point) so the goal-getter
+  // functions above have something to read on this very first buildPractices() call.
+  let prefs = {office:true, vacayPoints:false, goals:{workout:45, hydration:80, gtd:90, rest:120}, goalsSet:false, theme:'classic', colorMode:'system', enabledRhythms:{}, personalize:false, name:''};
+  let PRACTICES = buildPractices();
+  let TOTAL = PRACTICES.length;
 
   function localISO(d){
     return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -598,14 +1745,31 @@ function pickDevotional(iso, biasTheme){
 
   let selectedISO = todayISO();
 
-  function blankDay(){ return {checks:{}, energy:null, mood:null, grat:'', well:'', drain:'', gtd:0, workoutMin:0, hydrationOz:0, mealRating:0, mealNote:'', top3:['','',''], restMin:0, weekWins:'', weekFocus:''}; }
+  function blankDay(){ return {checks:{}, custom:{}, energy:null, mood:null, grat:'', well:'', drain:'', gtd:0, workoutMin:0, hydrationOz:0, mealRating:0, mealNote:'', top3:['','',''], restMin:0, weekWins:'', weekFocus:''}; }
   function getDay(iso){ return lsGet('day:'+iso); }
-  function setDay(iso, d){ lsSet('day:'+iso, d); pushToSheet(iso, d); }
-  function getPrefs(){ const p = lsGet('prefs') || {office:true, wake:'06:00'}; if(!Array.isArray(p.vacay)) p.vacay = []; return p; }
+  function setDay(iso, d){ lsSet('day:'+iso, d); }
+  function getPrefs(){
+    const p = lsGet('prefs') || {office:true};
+    if(!Array.isArray(p.vacay)) p.vacay = [];
+    if(p.vacayPoints === undefined) p.vacayPoints = false;
+    if(!p.goals) p.goals = {};
+    if(p.goals.workout === undefined) p.goals.workout = 45;
+    if(p.goals.hydration === undefined) p.goals.hydration = 80;
+    if(p.goals.gtd === undefined) p.goals.gtd = 90;
+    if(p.goals.rest === undefined) p.goals.rest = 120;
+    if(p.goalsSet === undefined) p.goalsSet = false;
+    if(!p.theme || !THEMES[p.theme]) p.theme = 'classic';
+    if(p.colorMode !== 'light' && p.colorMode !== 'dark' && p.colorMode !== 'system') p.colorMode = 'system';
+    if(!p.enabledRhythms || typeof p.enabledRhythms !== 'object') p.enabledRhythms = {};
+    CORE_HABIT_KEYS.forEach(k => { if(p.enabledRhythms[k] === undefined) p.enabledRhythms[k] = true; });
+    if(p.personalize === undefined) p.personalize = false;
+    if(typeof p.name !== 'string') p.name = '';
+    return p;
+  }
+  function userName(){ const n = (prefs.personalize && prefs.name) ? prefs.name.trim() : ''; return n; }
   function setPrefs(p){ lsSet('prefs', p); }
 
   let state = blankDay();
-  let prefs = {office:true, wake:'06:00'};
 
   function normalize(d){
     if(d.gtd === undefined) d.gtd = 0;
@@ -620,67 +1784,15 @@ function pickDevotional(iso, biasTheme){
     if(d.weekFocus === undefined) d.weekFocus = '';
     while(d.top3.length < 3) d.top3.push('');
     if(!d.checks) d.checks = {};
+    if(!d.custom) d.custom = {};
     return d;
   }
 
   function loadSelected(){
     prefs = getPrefs();
-    PRACTICES = buildPractices(prefs.wake || '06:00', selectedISO);
+    PRACTICES = buildPractices(selectedISO);
+    TOTAL = PRACTICES.length;
     state = normalize(getDay(selectedISO) || blankDay());
-  }
-
-
-  let SYNC_URL = lsGet('syncUrl') || '';
-  let pushQueue = {};
-  let pushTimer = null;
-  function setSyncStatus(text, color){
-    document.getElementById('syncText').textContent = text;
-    document.getElementById('syncDot').style.background = color || 'var(--text3)';
-  }
-  function pushToSheet(iso, dayObj){
-    if(!SYNC_URL) return;
-    pushQueue[iso] = JSON.parse(JSON.stringify(dayObj));
-    clearTimeout(pushTimer); pushTimer = setTimeout(flushQueue, 800);
-  }
-  function flushQueue(){
-    if(!SYNC_URL) return;
-    const items = Object.keys(pushQueue).map(iso => Object.assign({date: iso, vacation: isVacay(iso)}, pushQueue[iso]));
-    pushQueue = {};
-    items.forEach(payload => {
-      fetch(SYNC_URL, { method:'POST', body: JSON.stringify(payload), headers:{'Content-Type':'text/plain;charset=utf-8'} })
-        .then(r => r.json()).then(res => {
-          if(res && res.ok){ setSyncStatus('Synced \u00b7 '+new Date().toLocaleTimeString(), '#1D9E75'); }
-          else { setSyncStatus('Sync error saving \u2014 kept locally.', '#A32D2D'); }
-        }).catch(() => { setSyncStatus('Offline \u2014 saved locally, use Sync now later.', '#EF9F27'); });
-    });
-  }
-  function pullFromSheet(cb){
-    if(!SYNC_URL){ if(cb) cb(); return; }
-    setSyncStatus('Syncing\u2026', '#378ADD');
-    fetch(SYNC_URL, {method:'GET'}).then(r => r.json()).then(res => {
-      if(res && res.ok && res.days){
-        const vacFromSheet = [];
-        Object.keys(res.days).forEach(iso => {
-          const rm = res.days[iso];
-          if(rm.vacation) vacFromSheet.push(iso);
-          lsSet('day:'+iso, {checks:rm.checks||{}, energy:rm.energy, mood:rm.mood||null, grat:rm.grat||'', well:rm.well||'', drain:rm.drain||'', gtd:rm.gtd||0, workoutMin:rm.workoutMin||0, hydrationOz:rm.hydrationOz||0, mealRating:rm.mealRating||0, mealNote:rm.mealNote||'', top3:Array.isArray(rm.top3)?rm.top3:['','',''], restMin:rm.restMin||0, weekWins:rm.weekWins||'', weekFocus:rm.weekFocus||''});
-        });
-        if(vacFromSheet.length){
-          const merged = Array.from(new Set((prefs.vacay||[]).concat(vacFromSheet)));
-          prefs.vacay = merged; setPrefs(prefs);
-        }
-        setSyncStatus('Synced \u00b7 '+new Date().toLocaleTimeString(), '#1D9E75');
-        loadSelected(); renderAll(); syncReflectionInputs();
-      } else { setSyncStatus('Connected, but no data returned yet.', '#EF9F27'); }
-      if(cb) cb();
-    }).catch(() => { setSyncStatus('Could not reach the Sheet \u2014 running locally.', '#A32D2D'); if(cb) cb(); });
-  }
-
-
-  function renderWake(){
-    document.getElementById('wakeInput').value = prefs.wake || '06:00';
-    const w = prefs.wake || '06:00';
-    document.getElementById('wakeNote').textContent = 'Workout '+fmtTime(addMin(w,15))+' \u00b7 reflection '+fmtTime(addMin(w,60))+' \u00b7 meditation '+fmtTime(addMin(w,90));
   }
 
   function renderDateNav(){
@@ -705,14 +1817,16 @@ function pickDevotional(iso, biasTheme){
     const weekend = isWeekend(selectedISO);
     let ctx;
     if(vac){
-      ctx = 'Vacation \u00b7 streak paused, nothing counted against you \u2014 log only what you feel like';
+      ctx = 'Vacation \u00b7 streak paused'+(prefs.vacayPoints ? ', points still count' : ', nothing counted against you')+' \u2014 log only what you feel like';
     } else if(weekend){
       ctx = 'Weekend \u00b7 a lighter rhythm is fine \u2014 keep what restores you, skip what doesn\u2019t fit';
     } else {
       ctx = prefs.office
-        ? 'In-office day \u00b7 consider an earlier wake-up to absorb the commute'
-        : 'Remote day \u00b7 slower morning, longer workout window';
+        ? 'In-office day \u00b7 plan around the commute'
+        : 'Remote day \u00b7 more flexibility to shape your own schedule';
     }
+    const nm = userName();
+    if(nm) ctx = nm+', '+ctx.charAt(0).toLowerCase()+ctx.slice(1);
     document.getElementById('dayContext').textContent = ctx;
     const ot = document.getElementById('officeToggle');
     ot.style.display = (weekend || vac) ? 'none' : 'inline-block';
@@ -727,6 +1841,172 @@ function pickDevotional(iso, biasTheme){
       vt.style.color = vac ? '#854F0B' : '';
       vt.title = vac ? 'This day is marked as vacation \u2014 tap to unmark' : 'Mark this day as vacation';
     }
+  }
+
+  function effectiveDark(){
+    if(prefs.colorMode === 'dark') return true;
+    if(prefs.colorMode === 'light') return false;
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+
+  function applyTheme(){
+    const theme = THEMES[prefs.theme] || THEMES.classic;
+    const vars = effectiveDark() ? theme.dark : theme.light;
+    const root = document.documentElement.style;
+    Object.keys(THEME_VAR_MAP).forEach(k => root.setProperty(THEME_VAR_MAP[k], vars[k]));
+    document.body.classList.toggle('theme-vivid', !!theme.vivid);
+    COLORS = theme.colors;
+  }
+
+  function renderThemeSwatches(){
+    const wrap = document.getElementById('themeSwatches');
+    if(!wrap) return;
+    wrap.innerHTML = Object.keys(THEMES).map(key => {
+      const t = THEMES[key];
+      const active = prefs.theme === key;
+      return '<button type="button" class="theme-swatch'+(active?' active':'')+'" data-theme="'+key+'" title="'+t.label+'">'+
+        '<span class="dot" style="background:'+t.light.titleGrad+';"></span>'+
+        '<span class="lbl">'+t.label+'</span>'+
+      '</button>';
+    }).join('');
+    wrap.querySelectorAll('[data-theme]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        prefs.theme = btn.getAttribute('data-theme');
+        setPrefs(prefs);
+        applyTheme();
+        renderAll();
+      });
+    });
+    const modeWrap = document.getElementById('colorModeTabs');
+    if(modeWrap){
+      modeWrap.querySelectorAll('[data-mode]').forEach(btn => {
+        btn.classList.toggle('active', prefs.colorMode === btn.getAttribute('data-mode'));
+      });
+    }
+  }
+
+  function wireAppearance(){
+    const modeWrap = document.getElementById('colorModeTabs');
+    if(modeWrap){
+      modeWrap.querySelectorAll('[data-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          prefs.colorMode = btn.getAttribute('data-mode');
+          setPrefs(prefs);
+          applyTheme();
+          renderAll();
+        });
+      });
+    }
+    if(window.matchMedia){
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+        if(prefs.colorMode === 'system'){ applyTheme(); renderAll(); }
+      });
+    }
+  }
+
+  function applyPersonalization(){
+    const nm = userName();
+    const gratText = document.getElementById('reflectGratText');
+    if(gratText) gratText.textContent = nm ? 'Gratitude — what are you thankful for, '+nm+'?' : 'Gratitude — what are you thankful for?';
+    const wellLabel = document.getElementById('reflectWellLabel');
+    if(wellLabel) wellLabel.textContent = nm ? 'What went well, '+nm+'?' : 'What went well?';
+    const drainLabel = document.getElementById('reflectDrainLabel');
+    if(drainLabel) drainLabel.textContent = nm ? 'What drained you today, '+nm+'?' : 'What drained you?';
+
+    const toggle = document.getElementById('personalizeToggle');
+    if(toggle) toggle.checked = !!prefs.personalize;
+    const row = document.getElementById('personalizeNameRow');
+    if(row) row.style.display = prefs.personalize ? 'flex' : 'none';
+    const nameInput = document.getElementById('personalizeNameInput');
+    if(nameInput && document.activeElement !== nameInput) nameInput.value = prefs.name || '';
+  }
+
+  function openPersonalizePrompt(){
+    const input = document.getElementById('personalizePromptInput');
+    if(input) input.value = prefs.name || '';
+    document.getElementById('personalizePrompt').style.display = 'flex';
+    if(input) input.focus();
+  }
+  function closePersonalizePrompt(){
+    document.getElementById('personalizePrompt').style.display = 'none';
+  }
+
+  function wirePersonalize(){
+    document.getElementById('personalizeToggle').addEventListener('change', (e) => {
+      if(e.target.checked){
+        prefs.personalize = true;
+        setPrefs(prefs);
+        if(!prefs.name || !prefs.name.trim()){
+          openPersonalizePrompt();
+        } else {
+          renderAll();
+        }
+      } else {
+        prefs.personalize = false;
+        setPrefs(prefs);
+        renderAll();
+      }
+    });
+    document.getElementById('personalizeNameInput').addEventListener('change', (e) => {
+      prefs.name = e.target.value.trim();
+      setPrefs(prefs);
+      renderAll();
+    });
+    document.getElementById('personalizePromptCancel').addEventListener('click', () => {
+      // Backing out of the prompt with no name saved yet turns personalization back off.
+      if(!prefs.name || !prefs.name.trim()){ prefs.personalize = false; setPrefs(prefs); }
+      closePersonalizePrompt();
+      renderAll();
+    });
+    document.getElementById('personalizePrompt').addEventListener('click', (e) => {
+      if(e.target.id === 'personalizePrompt'){
+        if(!prefs.name || !prefs.name.trim()){ prefs.personalize = false; setPrefs(prefs); }
+        closePersonalizePrompt();
+        renderAll();
+      }
+    });
+    document.getElementById('personalizePromptSave').addEventListener('click', () => {
+      const v = document.getElementById('personalizePromptInput').value.trim();
+      if(!v){ prefs.personalize = false; }
+      prefs.name = v;
+      setPrefs(prefs);
+      closePersonalizePrompt();
+      renderAll();
+    });
+  }
+
+  function renderVacayPointsToggle(){
+    const b = document.getElementById('vacayPointsToggle');
+    if(!b) return;
+    const on = !!prefs.vacayPoints;
+    b.innerHTML = '<span style="display:inline-flex; vertical-align:-2px;">'+svgIcon(on?'check':'x',15, on?'var(--reward-text)':undefined)+'</span> '+(on?'On':'Off');
+    b.style.background = on ? 'var(--reward-bg)' : 'transparent';
+    b.style.borderColor = on ? 'var(--reward-border)' : 'var(--border2)';
+    b.style.color = on ? 'var(--reward-text)' : 'var(--text2)';
+    b.title = on ? 'Points are earned on vacation days \u2014 tap to pause them' : 'Points are paused on vacation days \u2014 tap to earn them anyway';
+  }
+
+  function renderGoalsSettings(){
+    const w = document.getElementById('goalWorkoutInput');
+    if(!w) return;
+    w.value = WORKOUT_GOAL();
+    document.getElementById('goalHydrationInput').value = HYDRATION_GOAL();
+    document.getElementById('goalGtdInput').value = GTD_GOAL();
+    document.getElementById('goalRestInput').value = REST_GOAL();
+  }
+
+  function showGoalsOnboarding(){
+    const ov = document.getElementById('goalsOnboard');
+    if(!ov) return;
+    document.getElementById('onboardWorkout').value = WORKOUT_GOAL();
+    document.getElementById('onboardHydration').value = HYDRATION_GOAL();
+    document.getElementById('onboardGtd').value = GTD_GOAL();
+    document.getElementById('onboardRest').value = REST_GOAL();
+    ov.style.display = 'flex';
+  }
+  function closeGoalsOnboarding(){
+    const ov = document.getElementById('goalsOnboard');
+    if(ov) ov.style.display = 'none';
   }
 
   function confetti(x,y){
@@ -765,7 +2045,7 @@ function pickDevotional(iso, biasTheme){
     }
     return '<div class="tracker">'+
       '<div class="tracker-head">'+
-        '<span style="font-size:13px; color:var(--text2);">How mindful was your eating today?</span>'+
+        '<span style="font-size:13px; color:var(--text2);">'+(userName()?'How mindful was your eating today, '+escapeHtml(userName())+'?':'How mindful was your eating today?')+'</span>'+
         '<span style="font-size:13px; font-weight:500; color:var(--text2);">'+(r?labels[r]:'\u2014')+'</span>'+
       '</div>'+
       '<div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">'+dots+'</div>'+
@@ -783,8 +2063,26 @@ function pickDevotional(iso, biasTheme){
         '<input type="text" class="top3Input" data-idx="'+i+'" placeholder="Focus '+(i+1)+' for tomorrow..." value="'+v+'" style="flex:1;" />'+
       '</div>';
     }
+    const nm = userName();
     return '<div class="tracker">'+
-      '<div class="tracker-head"><span style="font-size:13px; color:var(--text2);">Tomorrow\'s top 3</span></div>'+
+      '<div class="tracker-head"><span style="font-size:13px; color:var(--text2);">'+(nm?escapeHtml(nm)+'’s top 3 for tomorrow':'Tomorrow\'s top 3')+'</span></div>'+
+      field(0)+field(1)+field(2)+
+    '</div>';
+  }
+
+  function vacationTracker(){
+    const t = state.top3 || ['','',''];
+    const placeholders = ['A moment worth bottling...', 'Something that made you smile...', 'A taste, sound, or view to remember...'];
+    function field(i){
+      const v = (t[i]||'').replace(/"/g,'&quot;');
+      return '<div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">'+
+        '<span style="width:18px; height:18px; flex-shrink:0; border-radius:50%; background:var(--reward-bg); color:var(--reward-text); font-size:13px; display:inline-flex; align-items:center; justify-content:center;">☀</span>'+
+        '<input type="text" class="top3Input" data-idx="'+i+'" placeholder="'+placeholders[i]+'" value="'+v+'" style="flex:1;" />'+
+      '</div>';
+    }
+    const nm = userName();
+    return '<div class="tracker">'+
+      '<div class="tracker-head"><span style="font-size:13px; color:var(--text2);">'+(nm?escapeHtml(nm)+'’s golden moments today':'Today’s golden moments')+' — no agenda for tomorrow, just what you want to remember</span></div>'+
       field(0)+field(1)+field(2)+
     '</div>';
   }
@@ -805,7 +2103,7 @@ function pickDevotional(iso, biasTheme){
         '<div style="width:36px; height:36px; border-radius:var(--radius-md); display:flex; align-items:center; justify-content:center; background:'+col.fill+'; color:'+col.icon+'; flex-shrink:0;">'+svgIcon(p.iconName, 19, col.icon)+'</div>'+
         '<div style="flex:1; min-width:0;">'+
           '<p style="font-size:15px; font-weight:500; margin:0; color:'+(done?col.icon:'var(--text)')+'; '+(done?'text-decoration:line-through;':'')+'">'+p.name+'</p>'+
-          '<p style="font-size:13px; color:'+(done?col.icon:'var(--text2)')+'; margin:1px 0 0;">'+fmtTime(p.time)+' \u00b7 '+p.sub+'</p>'+
+          '<p style="font-size:13px; color:'+(done?col.icon:'var(--text2)')+'; margin:1px 0 0;">'+p.sub+'</p>'+
         '</div>'+
         '<div class="checkbox" style="width:25px; height:25px; border-radius:50%; border:2px solid '+(done?col.stroke:'var(--border2)')+'; background:'+(done?col.stroke:'transparent')+'; display:flex; align-items:center; justify-content:center; flex-shrink:0;">'+(done?'<span class="check-pop" style="display:inline-flex;">'+svgIcon('check',15,'#fff')+'</span>':'')+'</div>';
       row.addEventListener('click', () => {
@@ -813,7 +2111,7 @@ function pickDevotional(iso, biasTheme){
         state.checks[p.id] = !was;
         setDay(selectedISO, state);
         if(!was){ const b = row.querySelector('.checkbox').getBoundingClientRect(); confetti(b.left+b.width/2, b.top+b.height/2); }
-        renderBlocks(); renderStats(); renderHeatmap();
+        renderBlocks(); renderStats(); renderHeatmap(); renderPoints(); renderRewardsList(); renderHoldingList();
       });
       card.appendChild(row);
 
@@ -821,31 +2119,88 @@ function pickDevotional(iso, biasTheme){
         const w = document.createElement('div');
         w.className = 'subpanel';
         if(p.tracker === 'gtd'){
-          w.innerHTML = counterTracker({label:'GTD focus', value:state.gtd||0, goal:GTD_GOAL, unit:'min', hit:(state.gtd||0)>=GTD_GOAL, steps:[15,30,45,-15], color:'#378ADD'});
-          wireCounter(w, 'gtd', GTD_GOAL);
+          w.innerHTML = counterTracker({label:'Focus session', value:state.gtd||0, goal:GTD_GOAL(), unit:'min', hit:(state.gtd||0)>=GTD_GOAL(), steps:[15,30,45,-15], color:'#378ADD'});
+          wireCounter(w, 'gtd', GTD_GOAL());
         } else if(p.tracker === 'rest'){
-          w.innerHTML = counterTracker({label:'Restorative time', value:state.restMin||0, goal:REST_GOAL, unit:'min', hit:(state.restMin||0)>=REST_GOAL, steps:[15,30,60,-15], color:'#1D9E75'});
-          wireCounter(w, 'restMin', REST_GOAL, 'rest');
+          w.innerHTML = counterTracker({label:'Restorative time', value:state.restMin||0, goal:REST_GOAL(), unit:'min', hit:(state.restMin||0)>=REST_GOAL(), steps:[15,30,60,-15], color:'#1D9E75'});
+          wireCounter(w, 'restMin', REST_GOAL(), 'rest');
         } else if(p.tracker === 'weekly'){
           w.innerHTML = weeklyTracker();
           wireWeekly(w);
         } else if(p.tracker === 'workout'){
-          w.innerHTML = counterTracker({label:'Workout minutes', value:state.workoutMin||0, goal:WORKOUT_GOAL, unit:'min', hit:(state.workoutMin||0)>=WORKOUT_GOAL, steps:[10,15,30,-10], color:'#D85A30'});
-          wireCounter(w, 'workoutMin', WORKOUT_GOAL, 'workout');
+          w.innerHTML = counterTracker({label:'Workout minutes', value:state.workoutMin||0, goal:WORKOUT_GOAL(), unit:'min', hit:(state.workoutMin||0)>=WORKOUT_GOAL(), steps:[10,15,30,-10], color:'#D85A30'});
+          wireCounter(w, 'workoutMin', WORKOUT_GOAL(), 'workout');
         } else if(p.tracker === 'hydrate'){
-          w.innerHTML = counterTracker({label:'Water intake', value:state.hydrationOz||0, goal:HYDRATION_GOAL, unit:'oz', hit:(state.hydrationOz||0)>=HYDRATION_GOAL, steps:[8,12,16,-8], color:'#378ADD'});
-          wireCounter(w, 'hydrationOz', HYDRATION_GOAL, 'hydrate');
+          w.innerHTML = counterTracker({label:'Water intake', value:state.hydrationOz||0, goal:HYDRATION_GOAL(), unit:'oz', hit:(state.hydrationOz||0)>=HYDRATION_GOAL(), steps:[8,12,16,-8], color:'#378ADD'});
+          wireCounter(w, 'hydrationOz', HYDRATION_GOAL(), 'hydrate');
         } else if(p.tracker === 'meal'){
           w.innerHTML = mealTracker();
           wireMeal(w);
         } else if(p.tracker === 'shutdown'){
           w.innerHTML = shutdownTracker();
           wireShutdown(w);
+        } else if(p.tracker === 'vacation'){
+          w.innerHTML = vacationTracker();
+          wireShutdown(w);
         }
         card.appendChild(w);
       }
       c.appendChild(card);
     });
+    renderMicroHabits();
+  }
+
+  function renderMicroHabits(){
+    const c = document.getElementById('microHabits');
+    if(!c) return;
+    c.innerHTML = '';
+    const all = getCustomHabits().filter(h => h.active !== false);
+    const group = document.getElementById('microHabitsGroup');
+    if(!all.length){
+      if(group) group.style.display = 'none';
+      return;
+    }
+    if(group) group.style.display = '';
+    const today = all.filter(h => habitStatus(h, selectedISO).scheduled);
+    if(!today.length){
+      c.innerHTML = '<p style="font-size:13px; color:var(--text2); margin:0;">Nothing scheduled for today — see Configure for your other side quests.</p>';
+      return;
+    }
+    today.forEach(h => renderCustomHabitCard(c, h));
+  }
+
+  function renderCustomHabitCard(container, h){
+    const sch = normalizeSchedule(h);
+    const status = habitStatus(h, selectedISO);
+    const done = status.done;
+    const scheduleLabel = describeSchedule(sch);
+    const periodWord = sch.type === 'weekly' ? 'week' : 'month';
+    const progressText = status.progress ? ' · '+status.progress.count+'/'+status.progress.quota+' this '+periodWord : (done && sch.type !== 'daily' ? ' · done'+(sch.type==='once'?'':' this '+periodWord) : '');
+    const card = document.createElement('div');
+    card.style.cssText = 'border:0.5px solid '+(done?'var(--reward-border)':'var(--border)')+'; border-left:4px solid var(--reward-border); border-radius:var(--radius-lg); background:'+(done?'var(--reward-bg)':'var(--surface)')+'; overflow:hidden; transition:background 0.2s;';
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.setAttribute('role','button');
+    row.setAttribute('aria-pressed', done?'true':'false');
+    row.innerHTML =
+      '<div style="width:36px; height:36px; border-radius:var(--radius-md); display:flex; align-items:center; justify-content:center; background:var(--reward-bg); color:var(--reward-text); flex-shrink:0;">'+
+        '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--reward-text)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.6-4.6 4.1 1.3 6-5.4-3-5.4 3 1.3-6L3.3 9.2l6.1-.6L12 3z"/></svg>'+
+      '</div>'+
+      '<div style="flex:1; min-width:0;">'+
+        '<p style="font-size:15px; font-weight:500; margin:0; color:'+(done?'var(--reward-text)':'var(--text)')+'; '+(done?'text-decoration:line-through;':'')+'">'+escapeHtml(h.label)+
+          ' <span style="font-size:10px; font-weight:700; letter-spacing:0.03em; text-transform:uppercase; padding:2px 6px; border-radius:8px; background:'+(done?'rgba(255,255,255,0.35)':'var(--surface2)')+'; color:'+(done?'var(--reward-text)':'var(--text2)')+'; vertical-align:1px;">'+scheduleLabel+'</span>'+
+        '</p>'+
+        '<p style="font-size:13px; color:'+(done?'var(--reward-text)':'var(--text2)')+'; margin:1px 0 0;">+'+(h.points||0)+' pts'+progressText+'</p>'+
+      '</div>'+
+      '<div class="checkbox" style="width:25px; height:25px; border-radius:50%; border:2px solid '+(done?'var(--reward-border)':'var(--border2)')+'; background:'+(done?'var(--reward-border)':'transparent')+'; display:flex; align-items:center; justify-content:center; flex-shrink:0;">'+(done?'<span class="check-pop" style="display:inline-flex;">'+svgIcon('check',15,'#fff')+'</span>':'')+'</div>';
+    row.addEventListener('click', () => {
+      const wasDone = done;
+      const nowDone = toggleMicroHabit(h);
+      if(!wasDone && nowDone){ const b = row.querySelector('.checkbox').getBoundingClientRect(); confetti(b.left+b.width/2, b.top+b.height/2); }
+      renderBlocks(); renderStats(); renderHeatmap(); renderPoints(); renderRewardsList(); renderHoldingList();
+    });
+    card.appendChild(row);
+    container.appendChild(card);
   }
 
   function wireCounter(wrap, field, goal, autoCheckId){
@@ -863,7 +2218,7 @@ function pickDevotional(iso, biasTheme){
         }
         setDay(selectedISO, state);
         if(before < goal && state[field] >= goal){ const r = btn.getBoundingClientRect(); confetti(r.left+r.width/2, r.top); }
-        renderBlocks(); renderStats(); renderHeatmap();
+        renderBlocks(); renderStats(); renderHeatmap(); renderPoints(); renderRewardsList(); renderHoldingList();
       });
     });
   }
@@ -876,7 +2231,7 @@ function pickDevotional(iso, biasTheme){
         state.mealRating = (state.mealRating === val) ? 0 : val;
         state.checks.eat = state.mealRating > 0;
         setDay(selectedISO, state);
-        renderBlocks(); renderStats(); renderHeatmap();
+        renderBlocks(); renderStats(); renderHeatmap(); renderPoints(); renderRewardsList(); renderHoldingList();
       });
     });
     const noteEl = wrap.querySelector('#mealNoteInput');
@@ -901,9 +2256,10 @@ function pickDevotional(iso, biasTheme){
   function weeklyTracker(){
     const wins = (state.weekWins||'').replace(/"/g,'&quot;');
     const focus = (state.weekFocus||'').replace(/"/g,'&quot;');
+    const nm = userName();
     return '<div class="tracker">'+
-      '<div class="tracker-head"><span style="font-size:13px; color:var(--text2);">Weekly reflection</span></div>'+
-      '<label style="font-size:12px; color:var(--text2); display:block; margin:2px 0 4px;">This week\'s wins &amp; what I\'m grateful for</label>'+
+      '<div class="tracker-head"><span style="font-size:13px; color:var(--text2);">'+(nm?escapeHtml(nm)+'’s weekly reflection':'Weekly reflection')+'</span></div>'+
+      '<label style="font-size:12px; color:var(--text2); display:block; margin:2px 0 4px;">This week\'s wins &amp; what '+(nm?'you\'re':'I\'m')+' grateful for</label>'+
       '<textarea id="weekWinsInput" rows="2" style="width:100%; margin-bottom:10px;" placeholder="What went well this week...">'+wins+'</textarea>'+
       '<label style="font-size:12px; color:var(--text2); display:block; margin:2px 0 4px;">Focus for the week ahead</label>'+
       '<textarea id="weekFocusInput" rows="2" style="width:100%;" placeholder="What matters most next week...">'+focus+'</textarea>'+
@@ -914,8 +2270,8 @@ function pickDevotional(iso, biasTheme){
     const winsEl = wrap.querySelector('#weekWinsInput');
     const focusEl = wrap.querySelector('#weekFocusInput');
     [winsEl, focusEl].forEach(el => { if(el) el.addEventListener('click', e => e.stopPropagation()); });
-    if(winsEl) winsEl.addEventListener('change', () => { state.weekWins = winsEl.value; state.checks.shutdown = !!(state.weekWins.trim() || state.weekFocus.trim()); setDay(selectedISO, state); renderBlocks(); renderStats(); renderHeatmap(); });
-    if(focusEl) focusEl.addEventListener('change', () => { state.weekFocus = focusEl.value; state.checks.shutdown = !!(state.weekWins.trim() || state.weekFocus.trim()); setDay(selectedISO, state); renderBlocks(); renderStats(); renderHeatmap(); });
+    if(winsEl) winsEl.addEventListener('change', () => { state.weekWins = winsEl.value; state.checks.shutdown = !!(state.weekWins.trim() || state.weekFocus.trim()); setDay(selectedISO, state); renderBlocks(); renderStats(); renderHeatmap(); renderPoints(); renderRewardsList(); renderHoldingList(); });
+    if(focusEl) focusEl.addEventListener('change', () => { state.weekFocus = focusEl.value; state.checks.shutdown = !!(state.weekWins.trim() || state.weekFocus.trim()); setDay(selectedISO, state); renderBlocks(); renderStats(); renderHeatmap(); renderPoints(); renderRewardsList(); renderHoldingList(); });
   }
 
   const MOODS = [
@@ -971,7 +2327,7 @@ function pickDevotional(iso, biasTheme){
     document.getElementById('todayCount').textContent = n+'/'+TOTAL;
     document.getElementById('todayBar').style.width = Math.round(n/TOTAL*100)+'%';
     const banner = document.getElementById('banner');
-    if(n===TOTAL){ banner.style.display='flex'; document.getElementById('bannerText').textContent='All seven done \u2014 a full day of rhythm. Well done.'; }
+    if(n===TOTAL && TOTAL>0){ banner.style.display='flex'; const nm=userName(); document.getElementById('bannerText').textContent=(nm?'All done, '+nm:'All done')+' \u2014 a full day of rhythm. Well done.'; }
     else banner.style.display='none';
   }
 
@@ -1047,7 +2403,7 @@ function pickDevotional(iso, biasTheme){
         if(hit) per[p.id].done++;
         if(dow===0||dow===6){ weT++; if(hit) weD++; } else { wdT++; if(hit) wdD++; }
       });
-      gDays++; if((day.gtd||0)>=GTD_GOAL) gHit++;
+      gDays++; if((day.gtd||0)>=GTD_GOAL()) gHit++;
       if(day.workoutMin){ woSum+=day.workoutMin; woDays++; }
       if(day.hydrationOz){ hySum+=day.hydrationOz; hyDays++; }
       if(day.mealRating){ mealSum+=day.mealRating; mealDays++; }
@@ -1059,7 +2415,7 @@ function pickDevotional(iso, biasTheme){
     if(weak && wr<0.6) parts.push(weak.name+' slips most often ('+Math.round(wr*100)+'% of days).');
     else parts.push('Your practices are holding fairly evenly \u2014 nice consistency.');
     if(woDays) parts.push('Workouts average '+Math.round(woSum/woDays)+' min.');
-    if(hyDays) parts.push('Water averages '+Math.round(hySum/hyDays)+' oz/day'+(Math.round(hySum/hyDays)<HYDRATION_GOAL?' \u2014 below your 80 oz goal.':' \u2014 at or above goal.'));
+    if(hyDays) parts.push('Water averages '+Math.round(hySum/hyDays)+' oz/day'+(Math.round(hySum/hyDays)<HYDRATION_GOAL()?' \u2014 below your '+HYDRATION_GOAL()+' oz goal.':' \u2014 at or above goal.'));
     if(mealDays) parts.push('Mindful-eating averages '+(mealSum/mealDays).toFixed(1)+'/5'+(offDays?', with off-plan notes on '+offDays+' day'+(offDays>1?'s':'')+'.':'.'));
     if(wdT && weT){
       const a = Math.round(wdD/wdT*100), b = Math.round(weD/weT*100);
@@ -1126,7 +2482,7 @@ function pickDevotional(iso, biasTheme){
     el.style.color = ok ? 'var(--success-text)' : '#A32D2D';
   }
 
-  function renderAll(){ renderWake(); renderDateNav(); renderHeader(); renderDevotional(); renderBlocks(); renderEnergy(); renderMood(); renderStats(); computeStreakAndRate(); renderHeatmap(); }
+  function renderAll(){ renderDateNav(); renderHeader(); renderThemeSwatches(); applyPersonalization(); renderVacayPointsToggle(); renderGoalsSettings(); renderDevotional(); renderBlocks(); renderEnergy(); renderMood(); renderStats(); computeStreakAndRate(); renderHeatmap(); renderPoints(); renderHabitPointsList(); renderRewardConfigList(); renderRewardsList(); renderHoldingList(); renderRedemptionHistory(); }
 
   function shiftDay(delta){
     const d = new Date(selectedISO+'T00:00:00');
@@ -1136,16 +2492,9 @@ function pickDevotional(iso, biasTheme){
     selectedISO = iso; loadSelected(); renderAll(); syncReflectionInputs();
   }
 
-  document.getElementById('wakeInput').addEventListener('change', (e) => {
-    prefs.wake = e.target.value || '06:00'; setPrefs(prefs);
-    PRACTICES = buildPractices(prefs.wake, selectedISO); renderWake(); renderBlocks();
-  });
   document.getElementById('vacayToggle').addEventListener('click', () => {
     const now = isVacay(selectedISO);
     setVacay(selectedISO, !now);
-    // touch the day so the vacation flag syncs to the Sheet
-    const d = getDay(selectedISO) || blankDay();
-    setDay(selectedISO, normalize(d));
     loadSelected(); renderAll(); syncReflectionInputs();
   });
   document.getElementById('vacayRangeBtn').addEventListener('click', () => {
@@ -1162,7 +2511,6 @@ function pickDevotional(iso, biasTheme){
     const b = document.getElementById('vacayTo').value;
     if(!a || !b){ document.getElementById('vacayMsg').textContent = 'Pick both a start and end date.'; return; }
     const n = setVacayRange(a, b, true);
-    touchRange(a, b);
     document.getElementById('vacayMsg').textContent = 'Marked '+n+' day'+(n===1?'':'s')+' as vacation.';
     loadSelected(); renderAll(); syncReflectionInputs();
   });
@@ -1171,15 +2519,64 @@ function pickDevotional(iso, biasTheme){
     const b = document.getElementById('vacayTo').value;
     if(!a || !b){ document.getElementById('vacayMsg').textContent = 'Pick both a start and end date.'; return; }
     const n = setVacayRange(a, b, false);
-    touchRange(a, b);
     document.getElementById('vacayMsg').textContent = 'Cleared vacation on '+n+' day'+(n===1?'':'s')+'.';
     loadSelected(); renderAll(); syncReflectionInputs();
   });
   document.getElementById('officeToggle').addEventListener('click', () => { prefs.office = !prefs.office; setPrefs(prefs); renderHeader(); });
+  document.getElementById('vacayPointsToggle').addEventListener('click', () => {
+    prefs.vacayPoints = !prefs.vacayPoints; setPrefs(prefs);
+    renderVacayPointsToggle(); renderHeader(); renderPoints(); renderRewardsList(); renderHoldingList();
+  });
+  function wireGoalInput(id, key, fallback){
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.addEventListener('change', () => {
+      const v = Math.max(1, parseInt(el.value,10) || fallback);
+      prefs.goals[key] = v;
+      setPrefs(prefs);
+      el.value = v;
+      PRACTICES = buildPractices(selectedISO);
+      renderGoalsSettings(); renderBlocks(); renderHeader(); renderHeatmap();
+    });
+  }
+  wireGoalInput('goalWorkoutInput', 'workout', 45);
+  wireGoalInput('goalHydrationInput', 'hydration', 80);
+  wireGoalInput('goalGtdInput', 'gtd', 90);
+  wireGoalInput('goalRestInput', 'rest', 120);
+  document.getElementById('onboardSave').addEventListener('click', () => {
+    prefs.goals.workout = Math.max(1, parseInt(document.getElementById('onboardWorkout').value,10) || 45);
+    prefs.goals.hydration = Math.max(1, parseInt(document.getElementById('onboardHydration').value,10) || 80);
+    prefs.goals.gtd = Math.max(1, parseInt(document.getElementById('onboardGtd').value,10) || 90);
+    prefs.goals.rest = Math.max(1, parseInt(document.getElementById('onboardRest').value,10) || 120);
+    prefs.goalsSet = true;
+    setPrefs(prefs);
+    closeGoalsOnboarding();
+    PRACTICES = buildPractices(selectedISO);
+    renderGoalsSettings(); renderBlocks(); renderHeader(); renderHeatmap();
+  });
+  document.getElementById('onboardSkip').addEventListener('click', () => {
+    prefs.goalsSet = true;
+    setPrefs(prefs);
+    closeGoalsOnboarding();
+    renderGoalsSettings();
+  });
   document.getElementById('resetDay').addEventListener('click', () => {
+    const rdNm = userName();
+    document.getElementById('resetDayConfirmTitle').textContent = rdNm ? 'Reset this day, '+rdNm+'?' : 'Reset this day?';
+    document.getElementById('resetDayConfirmDate').textContent = fmtDate(selectedISO);
+    document.getElementById('resetDayConfirm').style.display = 'flex';
+  });
+  document.getElementById('resetDayCancel').addEventListener('click', () => {
+    document.getElementById('resetDayConfirm').style.display = 'none';
+  });
+  document.getElementById('resetDayConfirm').addEventListener('click', (e) => {
+    if(e.target.id === 'resetDayConfirm') document.getElementById('resetDayConfirm').style.display = 'none';
+  });
+  document.getElementById('resetDayConfirmBtn').addEventListener('click', () => {
     state = blankDay(); setDay(selectedISO, state);
     syncReflectionInputs();
-    renderBlocks(); renderEnergy(); renderMood(); renderStats(); computeStreakAndRate(); renderHeatmap();
+    renderBlocks(); renderEnergy(); renderMood(); renderStats(); computeStreakAndRate(); renderHeatmap(); renderPoints(); renderRewardsList(); renderHoldingList();
+    document.getElementById('resetDayConfirm').style.display = 'none';
   });
   document.getElementById('prevDay').addEventListener('click', () => shiftDay(-1));
   document.getElementById('nextDay').addEventListener('click', () => shiftDay(1));
@@ -1195,21 +2592,18 @@ function pickDevotional(iso, biasTheme){
   document.getElementById('importFile').addEventListener('change', (e) => { if(e.target.files[0]) importData(e.target.files[0]); e.target.value=''; });
 
 
-  document.getElementById('saveUrl').addEventListener('click', () => {
-    const v = document.getElementById('syncUrl').value.trim();
-    SYNC_URL = v; lsSet('syncUrl', v);
-    if(v){ msg('Sync URL saved. Pulling your data\u2026', true); pullFromSheet(); }
-    else { setSyncStatus('Not connected \u2014 running on this device only.'); msg('Sync URL cleared.', true); }
-  });
-  document.getElementById('syncNow').addEventListener('click', () => { flushQueue(); pullFromSheet(); });
-
 
   loadSelected();
+  applyTheme();
   wireReflection();
+  wireHabitAdd();
+  wireRewardAdd();
+  wirePageTabs();
+  wireJumpNav();
+  wireAppearance();
+  wirePersonalize();
   renderAll();
-
-  document.getElementById('syncUrl').value = SYNC_URL;
-  if(SYNC_URL){ pullFromSheet(); }
+  if(!prefs.goalsSet) showGoalsOnboarding();
 
 })();
 </script>
