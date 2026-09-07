@@ -225,7 +225,7 @@
 <body>
 <div class="container">
   <h1>RHYTHM QUEST</h1>
-  <p class="sub">Rest, movement, reflection, hydration — tracked one day at a time.</p>
+  <p class="sub">Rest, movement, reflection, hydration — synced across your devices.</p>
 
   <div class="page-tabs" role="tablist">
     <button type="button" id="pageTabTrackerBtn" role="tab">Daily Rhythm</button>
@@ -372,14 +372,20 @@
   </div>
 
   <div class="panel" id="syncPanel">
-    <h2><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--tracker-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em; display:inline-block;" aria-hidden="true"><ellipse cx="9" cy="6" rx="6" ry="2.5"/><path d="M3 6v6c0 1.4 2.7 2.5 6 2.5"/><path d="M3 12v6c0 1.4 2.7 2.5 6 2.5"/><path d="M15 13l3 3 3-3M18 16V8"/></svg>Backup &amp; sync</h2>
-    <p style="font-size:13px; color:var(--text2); margin:0 0 12px;">Your data lives in this browser only. To move history to another device, export here and import there.</p>
+    <h2><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--tracker-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em; display:inline-block;" aria-hidden="true"><path d="M7 18a4 4 0 1 1 .8-7.9A5 5 0 0 1 18 11a3.5 3.5 0 0 1-.5 7H7z"/></svg>Google Sheets sync</h2>
+    <p style="font-size:13px; color:var(--text2); margin:0 0 12px;">Paste your Apps Script web-app URL once. After that, every device using this file with the same URL stays in sync — including your habit points, custom habits, rewards, and redemption history.</p>
+    <div class="field">
+      <input type="url" id="syncUrl" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%;" />
+    </div>
     <div class="toolbar">
-      <button id="exportBtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em; display:inline-block;" aria-hidden="true"><path d="M12 4v10M8 11l4 4 4-4"/><path d="M5 19h14"/></svg> Export data</button>
-      <button id="importBtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em; display:inline-block;" aria-hidden="true"><path d="M12 20V10M8 13l4-4 4 4"/><path d="M5 5h14"/></svg> Import data</button>
+      <button id="saveUrl"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em; display:inline-block;" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg> Save URL</button>
+      <button id="syncNow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em; display:inline-block;" aria-hidden="true"><path d="M5 11a7 7 0 0 1 12-4l2 2M19 5v4h-4"/><path d="M19 13a7 7 0 0 1-12 4l-2-2M5 19v-4h4"/></svg> Sync now</button>
+      <button id="exportBtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em; display:inline-block;" aria-hidden="true"><path d="M12 4v10M8 11l4 4 4-4"/><path d="M5 19h14"/></svg> Export backup</button>
+      <button id="importBtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em; display:inline-block;" aria-hidden="true"><path d="M12 20V10M8 13l4-4 4 4"/><path d="M5 5h14"/></svg> Import backup</button>
       <input type="file" id="importFile" accept="application/json" style="display:none;" />
     </div>
-    <p id="ioMsg" style="font-size:13px; margin:10px 0 0; min-height:18px;"></p>
+    <p id="syncStatus" style="font-size:13px; margin:12px 0 0;"><span class="syncdot" id="syncDot"></span><span id="syncText">Not connected — running on this device only.</span></p>
+    <p id="ioMsg" style="font-size:13px; margin:6px 0 0; min-height:18px;"></p>
   </div>
 
   </div>
@@ -529,7 +535,7 @@
       <h2><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--tracker-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-0.15em; display:inline-block;" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>About</h2>
       <p style="font-size:13px; color:var(--text); margin:0 0 10px; line-height:1.6;">RHYTHM QUEST is a simple day-by-day tracker for seven core practices — reflection, meditation, movement, mindful eating, hydration, a stress reset, and an evening shutdown — plus any optional habits and rewards you set up yourself. Check things off as you go, and turn completed habits into points you can spend on rewards you define.</p>
       <p style="font-size:13px; color:var(--text2); margin:0 0 10px; line-height:1.6;">Everything is personal: your goals, your point values, your rewards, even which of the seven practices you actually want to track. Nothing here is prescriptive — reshape it to fit how you actually live.</p>
-      <p style="font-size:12px; color:var(--text3); margin:0; line-height:1.6;">Your data stays in this browser — no account, no ads, nothing sent anywhere. Clearing your browser's site data will erase it, so use "Backup &amp; sync" on the Daily Rhythm tab to export a copy if you want one.</p>
+      <p style="font-size:12px; color:var(--text3); margin:0; line-height:1.6;">Your data lives in this browser, with an optional Google Sheets sync you control — paste your own Apps Script URL in "Google Sheets sync" on the Daily Rhythm tab to keep multiple devices in step, or leave it blank to stay local-only. No account, no ads. You can also export a backup copy from that same panel.</p>
     </div>
   </div>
 
@@ -999,25 +1005,25 @@ function pickDevotional(iso, biasTheme){
     }
     return Object.assign({}, defaults, saved);
   }
-  function setHabitPoints(p){ lsSet('habitPoints', p); }
+  function setHabitPoints(p){ lsSet('habitPoints', p); pushConfigToSheet(); }
   function getCustomHabits(){
     const c = lsGet('customHabits');
     if(c === null){ const d = defaultCustomHabits(); lsSet('customHabits', d); return d; }
     return c;
   }
-  function setCustomHabits(list){ lsSet('customHabits', list); }
+  function setCustomHabits(list){ lsSet('customHabits', list); pushConfigToSheet(); }
   function getRewards(){
     const r = lsGet('rewards');
     if(r === null){ const d = defaultRewards(); lsSet('rewards', d); return d; }
     return r;
   }
-  function setRewards(list){ lsSet('rewards', list); }
+  function setRewards(list){ lsSet('rewards', list); pushConfigToSheet(); }
   function getRedemptions(){ return lsGet('redemptions') || []; }
-  function setRedemptions(list){ lsSet('redemptions', list); }
+  function setRedemptions(list){ lsSet('redemptions', list); pushConfigToSheet(); }
   // Holding area: a reward set aside before it's finally redeemed. Nothing is deducted
   // until the hold is confirmed — it's a wishlist, not a reservation of points.
   function getHolding(){ return lsGet('holding') || []; }
-  function setHolding(list){ lsSet('holding', list); }
+  function setHolding(list){ lsSet('holding', list); pushConfigToSheet(); }
 
   function allDayKeys(){
     const out = [];
@@ -1747,7 +1753,7 @@ function pickDevotional(iso, biasTheme){
 
   function blankDay(){ return {checks:{}, custom:{}, energy:null, mood:null, grat:'', well:'', drain:'', gtd:0, workoutMin:0, hydrationOz:0, mealRating:0, mealNote:'', top3:['','',''], restMin:0, weekWins:'', weekFocus:''}; }
   function getDay(iso){ return lsGet('day:'+iso); }
-  function setDay(iso, d){ lsSet('day:'+iso, d); }
+  function setDay(iso, d){ lsSet('day:'+iso, d); pushToSheet(iso, d); }
   function getPrefs(){
     const p = lsGet('prefs') || {office:true};
     if(!Array.isArray(p.vacay)) p.vacay = [];
@@ -1793,6 +1799,81 @@ function pickDevotional(iso, biasTheme){
     PRACTICES = buildPractices(selectedISO);
     TOTAL = PRACTICES.length;
     state = normalize(getDay(selectedISO) || blankDay());
+  }
+
+  let SYNC_URL = lsGet('syncUrl') || '';
+  let pushQueue = {};
+  let pushTimer = null;
+  function setSyncStatus(text, color){
+    const el = document.getElementById('syncText');
+    if(el) el.textContent = text;
+    const dot = document.getElementById('syncDot');
+    if(dot) dot.style.background = color || 'var(--text3)';
+  }
+  function pushToSheet(iso, dayObj){
+    if(!SYNC_URL) return;
+    pushQueue[iso] = JSON.parse(JSON.stringify(dayObj));
+    clearTimeout(pushTimer); pushTimer = setTimeout(flushQueue, 800);
+  }
+  function flushQueue(){
+    if(!SYNC_URL) return;
+    const items = Object.keys(pushQueue).map(iso => Object.assign({date: iso, vacation: isVacay(iso)}, pushQueue[iso]));
+    pushQueue = {};
+    items.forEach(payload => {
+      fetch(SYNC_URL, { method:'POST', body: JSON.stringify(payload), headers:{'Content-Type':'text/plain;charset=utf-8'} })
+        .then(r => r.json()).then(res => {
+          if(res && res.ok){ setSyncStatus('Synced · '+new Date().toLocaleTimeString(), '#1D9E75'); }
+          else { setSyncStatus('Sync error saving — kept locally.', '#A32D2D'); }
+        }).catch(() => { setSyncStatus('Offline — saved locally, use Sync now later.', '#EF9F27'); });
+    });
+  }
+
+  /* ---- Reward-system config sync (habit points, custom habits, rewards, redemptions) ----
+     These aren't per-day rows, so they ride on a separate "config" blob stored in the
+     Apps Script backend's Script Properties (see Code.gs). Same debounce-and-push pattern
+     as day rows; pulled back down and merged into localStorage on every pullFromSheet().
+     Per-browser preferences (theme, personalization, enabled rhythms, goals, vacation,
+     office/remote) intentionally stay local-only and are never part of this config blob —
+     each person running their own copy of this file keeps their own look and settings. */
+  let configPushTimer = null;
+  function pushConfigToSheet(){
+    if(!SYNC_URL) return;
+    clearTimeout(configPushTimer);
+    configPushTimer = setTimeout(() => {
+      const config = { habitPoints:getHabitPoints(), customHabits:getCustomHabits(), rewards:getRewards(), redemptions:getRedemptions(), holding:getHolding() };
+      fetch(SYNC_URL, { method:'POST', body: JSON.stringify({type:'config', config:config}), headers:{'Content-Type':'text/plain;charset=utf-8'} })
+        .then(r => r.json()).then(res => {
+          if(res && res.ok){ setSyncStatus('Synced · '+new Date().toLocaleTimeString(), '#1D9E75'); }
+        }).catch(() => { setSyncStatus('Offline — saved locally, use Sync now later.', '#EF9F27'); });
+    }, 800);
+  }
+  function pullFromSheet(cb){
+    if(!SYNC_URL){ if(cb) cb(); return; }
+    setSyncStatus('Syncing…', '#378ADD');
+    fetch(SYNC_URL, {method:'GET'}).then(r => r.json()).then(res => {
+      if(res && res.ok && res.days){
+        const vacFromSheet = [];
+        Object.keys(res.days).forEach(iso => {
+          const rm = res.days[iso];
+          if(rm.vacation) vacFromSheet.push(iso);
+          lsSet('day:'+iso, {checks:rm.checks||{}, custom:rm.custom||{}, energy:rm.energy, mood:rm.mood||null, grat:rm.grat||'', well:rm.well||'', drain:rm.drain||'', gtd:rm.gtd||0, workoutMin:rm.workoutMin||0, hydrationOz:rm.hydrationOz||0, mealRating:rm.mealRating||0, mealNote:rm.mealNote||'', top3:Array.isArray(rm.top3)?rm.top3:['','',''], restMin:rm.restMin||0, weekWins:rm.weekWins||'', weekFocus:rm.weekFocus||''});
+        });
+        if(vacFromSheet.length){
+          const merged = Array.from(new Set((prefs.vacay||[]).concat(vacFromSheet)));
+          prefs.vacay = merged; setPrefs(prefs);
+        }
+        if(res.config){
+          if(res.config.habitPoints) lsSet('habitPoints', res.config.habitPoints);
+          if(Array.isArray(res.config.customHabits)) lsSet('customHabits', res.config.customHabits);
+          if(Array.isArray(res.config.rewards)) lsSet('rewards', res.config.rewards);
+          if(Array.isArray(res.config.redemptions)) lsSet('redemptions', res.config.redemptions);
+          if(Array.isArray(res.config.holding)) lsSet('holding', res.config.holding);
+        }
+        setSyncStatus('Synced · '+new Date().toLocaleTimeString(), '#1D9E75');
+        loadSelected(); renderAll(); syncReflectionInputs();
+      } else { setSyncStatus('Connected, but no data returned yet.', '#EF9F27'); }
+      if(cb) cb();
+    }).catch(() => { setSyncStatus('Could not reach the Sheet — running locally.', '#A32D2D'); if(cb) cb(); });
   }
 
   function renderDateNav(){
@@ -2591,7 +2672,13 @@ function pickDevotional(iso, biasTheme){
   document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFile').click());
   document.getElementById('importFile').addEventListener('change', (e) => { if(e.target.files[0]) importData(e.target.files[0]); e.target.value=''; });
 
-
+  document.getElementById('saveUrl').addEventListener('click', () => {
+    const v = document.getElementById('syncUrl').value.trim();
+    SYNC_URL = v; lsSet('syncUrl', v);
+    if(v){ msg('Sync URL saved. Pulling your data…', true); pullFromSheet(); }
+    else { setSyncStatus('Not connected — running on this device only.'); msg('Sync URL cleared.', true); }
+  });
+  document.getElementById('syncNow').addEventListener('click', () => { flushQueue(); pushConfigToSheet(); pullFromSheet(); });
 
   loadSelected();
   applyTheme();
@@ -2604,6 +2691,9 @@ function pickDevotional(iso, biasTheme){
   wirePersonalize();
   renderAll();
   if(!prefs.goalsSet) showGoalsOnboarding();
+
+  document.getElementById('syncUrl').value = SYNC_URL;
+  if(SYNC_URL){ pullFromSheet(); }
 
 })();
 </script>
